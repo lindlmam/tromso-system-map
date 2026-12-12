@@ -86,6 +86,10 @@ button.actb{border:2px solid var(--act);font-weight:600}
 button.actb[aria-pressed=true]{background:var(--act);color:#1a1300;border-color:var(--act)}
 svg.al.anim .edge,svg.al.anim .node{opacity:.07;transition:opacity .5s}
 svg.al.anim .edge.past{opacity:.3}
+svg.al.anim.keep .edge.past{opacity:.9}svg.al.anim.keep .node.past{opacity:1}
+svg.al.anim.keep .edge.past.pos path{stroke:var(--plus)!important}svg.al.anim.keep .edge.past.neg path{stroke:var(--minus)!important}
+svg.al.anim.keep .edge.past.pos circle{stroke:var(--plus)}svg.al.anim.keep .edge.past.neg circle{stroke:var(--minus)}svg.al.anim.keep .edge.past .tp{fill:var(--plus)}svg.al.anim.keep .edge.past .tm{fill:var(--minus)}
+button.actb.keep{border-width:1px;font-weight:500}
 svg.al.anim .edge.past path{stroke:var(--mute)!important;stroke-width:1.8}
 svg.al.anim .edge.past circle{stroke:var(--mute)}svg.al.anim .edge.past text{fill:var(--mute)}
 svg.al.anim .node.past{opacity:.4}
@@ -140,7 +144,7 @@ html[data-mode=dark],html[data-mode=dark] body{color-scheme:dark!important}
 </header>
 <div class="bar band" id="bar" role="toolbar" aria-label="Map controls">
 <button id="bMin" aria-expanded="true" aria-label="Hide controls" title="Hide or show the controls">▲</button>
-<button id="bAct" class="actb" aria-pressed="false" data-t="act">Event calendar action</button><button id="bPlay" class="actb" aria-pressed="false" title="Play the event calendar action step by step">▶ Play</button>
+<button id="bAct" class="actb" aria-pressed="false" data-t="act">Event calendar action</button><button id="bPlay" class="actb" aria-pressed="false" title="Play the event calendar action step by step">▶ Play</button><button id="bKeep" class="actb keep" aria-pressed="false" data-t="keep">Keep earlier steps</button>
 <div class="sep"></div>
 <span data-t="show">Show</span>
 <button id="bDet" aria-pressed="false" data-t="det">Detail notes</button>
@@ -487,9 +491,9 @@ TD.se.L={R1:['R1 Postakoartariekkis (nannejeaddji)','Luondduguovddáš márkanfi
 B1:['B1 Geasuhus gollá (dássejeaddji)','Eanet galledeaddjit mearkkašit eanet mátkkiid seamma báikkiide, ja eanet girdit ja cruise-fatnasat mearkkašit eanet luoitimiid. Goappašagat gollet luonddu man dihte olbmot bohte. Dat váikkuha njoazit, nu ahte vahágat oidnojit guhká maŋŋil šaddama.'],
 R2:['R2 Ássit masset saji (nannejeaddji ráidu)','Allagasat dahket stuimmi gávpogis, noađuhit geainnuid, parkerema, bussaid ja buohcciviesu, váldet ássodagaid ja kulturbáikkiid, ja heikkodit ássiid gullevašvuođa. Ássit de oassálastet unnit gávpoga kultureallimii, mii heikkoda gullevašvuođa vel eambbo.']};
 
-Object.assign(UI.en,{fix:'✎ Suggest a correction',fixT:'Opens a form on GitHub where you can report a wrong text or translation (needs a free GitHub account)',fixB:'Language: {l}\nView: {v}\n\nWhat is wrong:\n\n\nSuggested correction:\n'});
-Object.assign(UI.nb,{fix:'✎ Foreslå en rettelse',fixT:'Åpner et skjema på GitHub der du kan melde feil i tekst eller oversettelse (krever en gratis GitHub-konto)',fixB:'Språk: {l}\nVisning: {v}\n\nHva er feil:\n\n\nForslag til rettelse:\n'});
-Object.assign(UI.se,{fix:'✎ Evttot divvuma',fixT:'Rahpá GitHub-skovi gos sáhtát dieđihit boasttuvuođaid teavsttas dahje jorgalusas (dárbbaša nuvttá GitHub-kontu)',fixB:'Giella: {l}\nOaidnu: {v}\n\nMii lea boastut:\n\n\nEvttohus divvumii:\n'});
+Object.assign(UI.en,{keep:'Keep earlier steps',a_pk:'Arrows grow out from the event calendar one step at a time, and earlier steps stay visible. Blue is a + effect, red a − effect. Press Stop or click the map to explore freely.',fix:'✎ Suggest a correction',fixT:'Opens a form on GitHub where you can report a wrong text or translation (needs a free GitHub account)',fixB:'Language: {l}\nView: {v}\n\nWhat is wrong:\n\n\nSuggested correction:\n'});
+Object.assign(UI.nb,{keep:'Behold tidligere steg',a_pk:'Pilene vokser ut fra eventkalenderen ett steg om gangen, og tidligere steg blir stående. Blått er en positiv effekt (+), rødt en negativ (−). Trykk Stopp eller klikk på kartet for å utforske fritt.',fix:'✎ Foreslå en rettelse',fixT:'Åpner et skjema på GitHub der du kan melde feil i tekst eller oversettelse (krever en gratis GitHub-konto)',fixB:'Språk: {l}\nVisning: {v}\n\nHva er feil:\n\n\nForslag til rettelse:\n'});
+Object.assign(UI.se,{keep:'Bisot ovddit lávkkiid',a_pk:'Njuolat šaddet dáhpáhuskaleandaris ovtta lávkki hávális, ja ovddit lávkkit bissot oidnosis. Alit lea positiiva váikkuhus (+), rukses negatiiva (−). Coahkkal Bisset dahje kártta vai sáhtát friija guorahallat.',fix:'✎ Evttot divvuma',fixT:'Rahpá GitHub-skovi gos sáhtát dieđihit boasttuvuođaid teavsttas dahje jorgalusas (dárbbaša nuvttá GitHub-kontu)',fixB:'Giella: {l}\nOaidnu: {v}\n\nMii lea boastut:\n\n\nEvttohus divvumii:\n'});
 
 let LG='en';try{LG=localStorage.getItem('tsm-lang')||'en'}catch(e){}if(!UI[LG])LG='en';
 const FB={se:['se','nb','en'],nb:['nb','en'],en:['en']};
@@ -615,11 +619,11 @@ edgeEls.forEach(g=>{g.classList.remove('grow','past','now');const p=g.querySelec
 nodeEls.forEach(g=>g.classList.remove('past','now'));bgl.innerHTML='';bPlay.textContent=tr('play');bPlay.setAttribute('aria-pressed','false')}
 function animStages(){const max=Math.max(3,+dep.value),S=[{d:0,e:E.filter(e=>e[1]==='cal'),n:['vt','cult','cal']}],seen=new Set(['cal']);let fr=['cal'];
 for(let d=1;d<=max;d++){const es=[],nx=[];for(const u of fr)for(const e of E)if(e[0]===u&&live(e)&&!seen.has(e[1])){seen.add(e[1]);es.push(e);nx.push(e[1])}if(!es.length)break;S.push({d,e:es,n:nx});fr=nx}return S}
-function animSide(S,k){let h=`<h2>${tr('a_h')}</h2><div class="tag">${k===0?tr('a_start'):tr('a_of',{k,n:S.length-1})}</div><p>${tr('a_p')}</p>`;
+function animSide(S,k){let h=`<h2>${tr('a_h')}</h2><div class="tag">${k===0?tr('a_start'):tr('a_of',{k,n:S.length-1})}</div><p>${tr(svg.classList.contains('keep')?'a_pk':'a_p')}</p>`;
 S.slice(0,k+1).map((st,i)=>[st,i]).reverse().forEach(([st,i])=>{const t=st.d===0?tr('a_s0'):st.d===1?tr('a_s1'):tr('a_sn',{d:st.d});
 h+=`<div class="pl${i<k?' old':''}"><h3>${t} <span class="cnt">(${st.e.length})</span></h3><ul class="lk">${st.e.map(e=>`<li data-go="${e[st.d===0?0:1]}"><span class="sg ${e[2]>0?'p':'m'}">${sgn(e[2])}</span><span><b>${esc(nm(e[0]))} → ${esc(nm(e[1]))}</b><span class="why">${esc(e[3])}</span></span></li>`).join('')}</ul></div>`});
 side.innerHTML=h}
-function animStep(S,k){if(!anim)return;anim.st=k;const st=S[k];
+function animStep(S,k){if(!anim)return;anim.st=k;anim.S=S;anim.last=k;const st=S[k];
 edgeEls.forEach(g=>{if(g.classList.contains('now')){g.classList.remove('now','grow');g.classList.add('past')}});
 nodeEls.forEach(g=>{if(g.classList.contains('now')){g.classList.remove('now');g.classList.add('past')}});
 const ids=new Set(st.n);nodeEls.forEach(g=>{if(ids.has(g.dataset.id)){g.classList.remove('past');g.classList.add('now')}});
@@ -649,6 +653,8 @@ grip.addEventListener('keydown',e=>{const r=mb.getBoundingClientRect(),d={ArrowR
 function applyStatic(){document.querySelectorAll('[data-t]').forEach(el=>{el.innerHTML=tr(el.dataset.t)});document.documentElement.lang=LG==='nb'?'nb':LG;document.getElementById('langs').setAttribute('aria-label',tr('lang'));
 document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LG));bPlay.title=tr('playT');document.getElementById('bFix').title=tr('fixT');if(!anim)bPlay.textContent=tr('play');setTh();setMin(bar.classList.contains('min'))}
 function setLang(l){if(!UI[l]||l===LG)return;LG=l;try{localStorage.setItem('tsm-lang',l)}catch(e){}langData();applyStatic();renderTables();rebuild()}
+const bKeep=document.getElementById('bKeep');const setKeep=k=>{bKeep.setAttribute('aria-pressed',k);svg.classList.toggle('keep',k)};try{setKeep(localStorage.getItem('tsm-keep')==='1')}catch(e){}
+bKeep.addEventListener('click',()=>{const k=bKeep.getAttribute('aria-pressed')!=='true';setKeep(k);try{localStorage.setItem('tsm-keep',k?'1':'0')}catch(e){}if(anim&&anim.S)animSide(anim.S,anim.last)});
 const bFix=document.getElementById('bFix');bFix.addEventListener('click',()=>{const h=side.querySelector('h2'),v=(h?h.textContent:'')+(cur?' ('+cur+')':''),ln={en:'English',nb:'Norsk',se:'Davvisámegiella'}[LG];
 const u='https://github.com/lindlmam/tromso-system-map/issues/new?labels=correction&title='+encodeURIComponent('['+LG+'] '+v)+'&body='+encodeURIComponent(tr('fixB',{l:ln,v}));const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()});
 document.getElementById('langs').addEventListener('click',ev=>{const b=ev.target.closest('[data-lang]');if(b)setLang(b.dataset.lang)});
