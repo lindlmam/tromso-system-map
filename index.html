@@ -39,12 +39,18 @@ button:focus-visible{outline:3px solid var(--ppl);outline-offset:2px}
 #xstat{margin:2px 4px 0;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 #xstat:empty{display:none}
 @media print{.bar,aside,section,.legend{display:none!important}main{grid-template-columns:1fr}}
+.mapbox{position:relative;width:100%;min-width:820px}
+.mapbox:not(.sized) svg#map{max-height:86vh}
+.langs{display:flex;gap:4px;align-items:center}.langs button{min-height:0;padding:5px 6px;border-radius:7px;line-height:0;background:transparent;border:1px solid transparent}.langs button svg{display:block;border-radius:2px;box-shadow:0 0 0 1px var(--line)}.langs button[aria-pressed=true]{background:transparent;border-color:var(--ink)}.langs button:not([aria-pressed=true]){opacity:.65}.langs button:hover{opacity:1}
+.mapbox.sized{min-width:0}.mapbox.sized svg#map{height:100%}
+#grip{position:absolute;right:4px;bottom:4px;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--soft);border:1px solid var(--line);color:var(--mute);cursor:nwse-resize;touch-action:none}
+#grip:hover,#grip:focus-visible{color:var(--ink);outline:2px solid var(--act)}
 .sep{width:1px;height:26px;background:var(--line);margin-inline:6px}
-main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,25vw,420px);gap:0}
 @media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}
 .wrap{overflow-x:auto;border-right:1px solid var(--line)}
-svg#map{display:block;width:100%;min-width:1000px;height:auto;user-select:none}
-aside{padding:20px 20px 28px;font-size:15px}
+svg#map{display:block;width:100%;height:auto;user-select:none}
+aside{padding:22px 26px 30px;font-size:15.5px}
 aside h2{font-size:24px;margin-bottom:4px}
 aside .tag{font-size:13px;color:var(--mute);margin-bottom:12px}
 aside h3{font-size:14px;margin:18px 0 6px;color:var(--mute);font-weight:600}
@@ -78,6 +84,18 @@ svg.al .edge.hi,svg.al .edge.loop{opacity:1}
 .bandt{font:700 20px "Inter Tight",Inter,sans-serif;fill:var(--ink)}
 button.actb{border:2px solid var(--act);font-weight:600}
 button.actb[aria-pressed=true]{background:var(--act);color:#1a1300;border-color:var(--act)}
+svg.al.anim .edge,svg.al.anim .node{opacity:.07;transition:opacity .5s}
+svg.al.anim .edge.past{opacity:.3}
+svg.al.anim .edge.past path{stroke:var(--mute)!important;stroke-width:1.8}
+svg.al.anim .edge.past circle{stroke:var(--mute)}svg.al.anim .edge.past text{fill:var(--mute)}
+svg.al.anim .node.past{opacity:.4}
+svg.al.anim .edge.now,svg.al.anim .node.now{opacity:1}
+svg.al.anim .edge.now path{stroke-width:3.4}
+svg.al.anim .edge.now.pos path{stroke:var(--plus)}svg.al.anim .edge.now.neg path{stroke:var(--minus)}
+svg.al.anim .edge.grow circle,svg.al.anim .edge.grow text{opacity:0}
+svg.al.anim .edge circle,svg.al.anim .edge text{transition:opacity .4s}
+svg.al.anim .node.now>rect{stroke:var(--ink);stroke-width:3}
+.pl h3 .cnt{font-weight:500;color:var(--mute)}.pl .old{opacity:.5}
 .node rect{stroke-width:2}
 .node text{font:600 17px Inter,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .node.actor text{font:700 19px "Inter Tight",Inter,sans-serif;fill:#14212b}
@@ -117,47 +135,49 @@ html[data-mode=dark],html[data-mode=dark] body{color-scheme:dark!important}
 </head>
 <body>
 <header class="band">
-<h1>Tourism in Tromsø as a system</h1>
-<p>How visitors, operators, residents, the municipality and nature affect each other, and where the pressure builds. Strong blocks are the main actors; outlined blocks are the pressures and conditions between them. Click any block to follow its links.</p>
+<h1 data-t="title">Tourism in Tromsø as a system</h1>
+<p data-t="lead">How visitors, operators, residents, the municipality and nature affect each other, and where the pressure builds. Strong blocks are the main actors; outlined blocks are the pressures and conditions between them. Click any block to follow its links.</p>
 </header>
 <div class="bar band" id="bar" role="toolbar" aria-label="Map controls">
 <button id="bMin" aria-expanded="true" aria-label="Hide controls" title="Hide or show the controls">▲</button>
-<button id="bAct" class="actb" aria-pressed="false">Event calendar action</button>
+<button id="bAct" class="actb" aria-pressed="false" data-t="act">Event calendar action</button><button id="bPlay" class="actb" aria-pressed="false" title="Play the event calendar action step by step">▶ Play</button>
 <div class="sep"></div>
-<span>Show</span>
-<button id="bDet" aria-pressed="false">Detail notes</button>
-<button id="bWt" aria-pressed="false">Link strength</button>
-<button id="bRip" aria-pressed="false">Ripple effects</button>
-<label class="sr" for="depth" style="color:var(--mute);font-size:14px">Steps</label><select id="depth"><option>2</option><option selected>3</option><option>4</option></select>
+<span data-t="show">Show</span>
+<button id="bDet" aria-pressed="false" data-t="det">Detail notes</button>
+<button id="bWt" aria-pressed="false" data-t="wt">Link strength</button>
+<button id="bRip" aria-pressed="false" data-t="rip">Ripple effects</button>
+<label class="sr" for="depth" style="color:var(--mute);font-size:14px" data-t="steps">Steps</label><select id="depth"><option>2</option><option selected>3</option><option>4</option></select>
 <div class="sep"></div>
-<span>Loops</span>
-<button id="bR1" aria-pressed="false" data-loop="R1">R1 Postcard loop</button>
-<button id="bB1" aria-pressed="false" data-loop="B1">B1 Wearing out the attraction</button>
-<button id="bR2" aria-pressed="false" data-loop="R2">R2 Residents losing ground</button>
+<span data-t="loops">Loops</span>
+<button id="bR1" aria-pressed="false" data-loop="R1" data-t="R1b">R1 Postcard loop</button>
+<button id="bB1" aria-pressed="false" data-loop="B1" data-t="B1b">B1 Wearing out the attraction</button>
+<button id="bR2" aria-pressed="false" data-loop="R2" data-t="R2b">R2 Residents losing ground</button>
 <div class="sep"></div>
-<button id="bClr">Clear</button>
+<button id="bClr" data-t="clr">Clear</button>
 <button id="bTh">Dark mode</button>
-<div class="xwrap"><button id="bExp" aria-expanded="false" aria-controls="xmenu">Export</button><div id="xmenu" hidden><button data-x="png">Map image (PNG)</button><button data-x="pdf">Map as PDF</button><button data-x="html">HTML file</button><button data-x="csv">Connections table (CSV)</button><button data-x="link">Copy link</button><p id="xstat" aria-live="polite"></p></div></div>
+<div class="langs" role="group" aria-label="Language" id="langs"><button data-lang="en" aria-pressed="false" title="English" aria-label="English"><svg viewBox="0 0 60 30" width="27" height="18" aria-hidden="true"><clipPath id="ukc"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#ukc)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg></button><button data-lang="nb" aria-pressed="false" title="Norsk" aria-label="Norsk"><svg viewBox="0 0 22 16" width="25" height="18" aria-hidden="true"><path fill="#BA0C2F" d="M0,0h22v16H0z"/><path fill="#fff" d="M6,0h4v16H6zM0,6h22v4H0z"/><path fill="#00205B" d="M7,0h2v16H7zM0,7h22v2H0z"/></svg></button><button data-lang="se" aria-pressed="false" title="Davvisámegiella" aria-label="Davvisámegiella"><svg viewBox="0 0 24 18" width="24" height="18" aria-hidden="true"><path fill="#D52B1E" d="M0,0h9v18H0z"/><path fill="#007A3D" d="M9,0h1.5v18H9z"/><path fill="#FFCE00" d="M10.5,0h1.5v18h-1.5z"/><path fill="#0039A6" d="M12,0h12v18H12z"/><path d="M10.5,3.6a5.4,5.4 0 0 0 0,10.8" fill="none" stroke="#0039A6" stroke-width="1.6"/><path d="M10.5,3.6a5.4,5.4 0 0 1 0,10.8" fill="none" stroke="#D52B1E" stroke-width="1.6"/></svg></button></div>
+<button id="bFix" data-t="fix">✎ Suggest a correction</button>
+<div class="xwrap"><button id="bExp" aria-expanded="false" aria-controls="xmenu" data-t="exp">Export</button><div id="xmenu" hidden><button data-x="png" data-t="xpng">Map image (PNG)</button><button data-x="pdf" data-t="xpdf">Map as PDF</button><button data-x="html" data-t="xhtml">HTML file</button><button data-x="csv" data-t="xcsv">Connections table (CSV)</button><button data-x="link" data-t="xlink">Copy link</button><p id="xstat" aria-live="polite"></p></div></div>
 </div>
 <main>
-<div class="wrap"><svg id="map" viewBox="-160 -110 1920 1240" role="img" aria-label="Systems map of tourism in Tromsø: 9 actors and 17 pressures connected by cause-and-effect arrows marked plus or minus"></svg></div>
+<div class="wrap" id="wrap"><div class="mapbox" id="mapbox"><svg id="map" viewBox="-160 -110 1920 1240" role="img" aria-label="Systems map of tourism in Tromsø: 9 actors and 17 pressures connected by cause-and-effect arrows marked plus or minus"></svg><div id="grip" role="slider" tabindex="0" aria-label="Resize map: drag, or use arrow keys; double-click to reset" title="Drag to resize the map in any direction. Double-click to reset."><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M15 6L6 15M15 11L11 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div></div></div>
 <aside id="side" aria-live="polite"></aside>
 </main>
 <div class="legend band">
-<span><i style="background:var(--gov)"></i>Governance</span>
-<span><i style="background:var(--ppl)"></i>Visitors and seasons</span>
-<span><i style="background:var(--biz)"></i>Businesses and economy</span>
-<span><i style="background:var(--nat)"></i>Nature and climate</span>
-<span><i style="background:var(--com)"></i>Residents and community</span>
-<span><i style="background:var(--inf)"></i>Infrastructure and transport</span>
-<span><b style="color:var(--plus)">+</b> more leads to more &nbsp; <b style="color:var(--minus)">−</b> more leads to less</span>
+<span><i style="background:var(--gov)"></i><span data-t="g_gov">Governance</span></span>
+<span><i style="background:var(--ppl)"></i><span data-t="g_ppl">Visitors and seasons</span></span>
+<span><i style="background:var(--biz)"></i><span data-t="g_biz">Businesses and economy</span></span>
+<span><i style="background:var(--nat)"></i><span data-t="g_nat">Nature and climate</span></span>
+<span><i style="background:var(--com)"></i><span data-t="g_com">Residents and community</span></span>
+<span><i style="background:var(--inf)"></i><span data-t="g_inf">Infrastructure and transport</span></span>
+<span><b style="color:var(--plus)">+</b> <span data-t="plusleg">more leads to more</span> &nbsp; <b style="color:var(--minus)">−</b> <span data-t="minusleg">more leads to less</span></span>
 </div>
 <section class="band">
-<h2>All connections</h2>
-<p>Every arrow on the map, with the reason and where it comes from: the sticky-note poster (P), the hand-drawn mind map (M), the Kumu map (K), the Sticky Studio board (S), the group notebook and interview (N), or a link added in this version and confirmed by the team (added). Strength is a first estimate: strong where the notes or survey show a big effect, weak where an effect is only attempted or limited.</p>
-<div class="scroll"><table class="stack" id="tbl"><thead><tr><th>From</th><th>Effect</th><th>To</th><th>Why</th><th>Strength</th><th>Source</th></tr></thead><tbody></tbody></table></div>
-<h2 style="margin-top:36px">Event calendar connections</h2>
-<p>The direct effects of the proposed action, from the group notebook. "Changes" says which part of transformative change each link works on: views, practices or structures.</p>
+<h2 data-t="allh">All connections</h2>
+<p data-t="allp">Every arrow on the map, with the reason behind it. Strength is a first estimate: strong where the notes or survey show a big effect, weak where an effect is only attempted or limited.</p>
+<div class="scroll"><table class="stack" id="tbl"><thead><tr><th>From</th><th>Effect</th><th>To</th><th>Why</th><th>Strength</th></tr></thead><tbody></tbody></table></div>
+<h2 style="margin-top:36px" data-t="calh">Event calendar connections</h2>
+<p data-t="calp">The direct effects of the proposed action, from the group notebook. "Changes" says which part of transformative change each link works on: views, practices or structures.</p>
 <div class="scroll"><table class="stack" id="tbl2"><thead><tr><th>From</th><th>Effect</th><th>To</th><th>Why</th><th>Changes</th></tr></thead><tbody></tbody></table></div>
 </section>
 <script>
@@ -292,10 +312,199 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const SRC={P:'Sticky-note poster',M:'Hand-drawn mind map',K:'Kumu map',S:'Sticky Studio board',N:'Notebook and interview'};
 const srcTxt=s=>s==='new'?'new':s.split('').join(', ');
 // size nodes
-for(const n of N){const lines=n.l.split('\n');n.lines=lines;const w=Math.max(...lines.map(t=>t.length));n.w=Math.round(w*(n.a?11.2:9.8)+(n.a?40:30));n.h=lines.length*(n.a?23:21)+(n.a?26:18);}
+const UI={
+en:{title:'Tourism in Tromsø as a system',lead:'How visitors, operators, residents, the municipality and nature affect each other, and where the pressure builds. Strong blocks are the main actors; outlined blocks are the pressures and conditions between them. Click any block to follow its links.',
+act:'Event calendar action',play:'▶ Play',stop:'■ Stop',replay:'↺ Replay',playT:'Play the event calendar action step by step',show:'Show',det:'Detail notes',wt:'Link strength',rip:'Ripple effects',steps:'Steps',loops:'Loops',R1b:'R1 Postcard loop',B1b:'B1 Wearing out the attraction',R2b:'R2 Residents losing ground',clr:'Clear',dark:'Dark mode',light:'Light mode',exp:'Export',
+xpng:'Map image (PNG)',xpdf:'Map as PDF',xhtml:'HTML file',xcsv:'Connections table (CSV)',xlink:'Copy link',
+g_act:'Proposed action',g_gov:'Governance',g_ppl:'Visitors and seasons',g_biz:'Businesses and economy',g_nat:'Nature and climate',g_com:'Residents and community',g_inf:'Infrastructure and transport',plusleg:'more leads to more',minusleg:'more leads to less',
+allh:'All connections',allp:'Every arrow on the map, with the reason behind it. Strength is a first estimate: strong where the notes or survey show a big effect, weak where an effect is only attempted or limited.',
+calh:'Event calendar connections',calp:'The direct effects of the proposed action, from the group notebook. "Changes" says which part of transformative change each link works on: views, practices or structures.',
+th_from:'From',th_eff:'Effect',th_to:'To',th_why:'Why',th_str:'Strength',th_chg:'Changes',views:'views',practices:'practices',structures:'structures',w1:'weak',w2:'medium',w3:'strong',
+i_h:'How to read this map',i_tag:'{a} actors, {f} pressures and conditions, {c} connections',
+i_p1:'Each arrow is a cause and effect. A {+} means more of one leads to more of the other; a {-} means more leads to less.',
+i_p2:'Turn on <b>Event calendar action</b> to add the proposed action and see how it ripples through the system, or press <b>Play</b> to watch it step by step.',
+i_p3:'Click a block to see what drives it and what it affects. Turn on <b>Detail notes</b> to see what each block contains, or a <b>loop</b> to follow a feedback cycle. Turn on <b>Ripple effects</b> and click a block to trace its indirect effects several steps out.',
+i_p4:'Solid arrows are direct effects; dotted lines (in Ripple effects) are indirect ones. Blue lines are + effects and red lines are − effects. <b>Link strength</b> draws strong links thicker; the strengths are first estimates for the team to check.',
+actor:'Actor',factor:'Pressure or condition',incl:'Includes',driven:'Driven by',affects:'Affects',found:'Found on',added:'added',changes:'changes',lsteps:'Steps',
+r_h:'Ripples from {n}',r_tag:'{k} blocks reached within {m} steps',r_p:'Dotted lines are indirect effects, blue for + and red for −. The sign is the overall effect along the chain: {+} means more {n} leads to more of it, {-} to less. Numbers on the blocks count the steps. Solid arrows are direct effects; dotted lines are indirect.',
+toc_h:'Theory of change',toc_p:'Direct effects that change <b>views</b>: {v}, <b>practices</b>: {p}, <b>structures</b>: {s}. Most of the change starts with how Tromsø is seen and what people choose to do; the structural effects come through Visit Tromsø and the kommune.',
+st1:'Step 1, direct',stn:'Step {d}, indirect',via:'via',
+a_h:'Event calendar, step by step',a_start:'Start',a_of:'Step {k} of {n}',a_p:'Arrows grow out from the event calendar one step at a time. Earlier steps turn grey. Blue is a + effect, red a − effect. Press Stop or click the map to explore freely.',a_s0:'Start: who drives the calendar',a_s1:'Step 1, direct effects',a_sn:'Step {d}, knock-on effects',
+withAct:' · with event calendar action',hide:'Hide controls',showc:'Show controls',
+srcP:'Sticky-note poster',srcM:'Hand-drawn mind map',srcK:'Kumu map',srcS:'Sticky Studio board',srcN:'Notebook and interview',lang:'Language',note:''},
+nb:{title:'Turisme i Tromsø som system',lead:'Hvordan besøkende, turoperatører, innbyggere, kommunen og naturen påvirker hverandre, og hvor presset bygger seg opp. Fylte blokker er hovedaktørene; blokker med kantlinje er presset og forholdene mellom dem. Klikk på en blokk for å følge koblingene.',
+act:'Tiltak: eventkalender',play:'▶ Spill av',stop:'■ Stopp',replay:'↺ Spill av igjen',playT:'Spill av eventkalender-tiltaket steg for steg',show:'Vis',det:'Detaljer',wt:'Styrke',rip:'Ringvirkninger',steps:'Steg',loops:'Sløyfer',R1b:'R1 Postkortsløyfen',B1b:'B1 Attraksjonen slites ned',R2b:'R2 Innbyggerne mister fotfeste',clr:'Nullstill',dark:'Mørk modus',light:'Lys modus',exp:'Eksporter',
+xpng:'Kartbilde (PNG)',xpdf:'Kart som PDF',xhtml:'HTML-fil',xcsv:'Koblingstabell (CSV)',xlink:'Kopier lenke',
+g_act:'Foreslått tiltak',g_gov:'Styring',g_ppl:'Besøkende og sesonger',g_biz:'Næringsliv og økonomi',g_nat:'Natur og klima',g_com:'Innbyggere og lokalsamfunn',g_inf:'Infrastruktur og transport',plusleg:'mer fører til mer',minusleg:'mer fører til mindre',
+allh:'Alle koblinger',allp:'Alle pilene på kartet, med begrunnelsen bak. Styrken er et første anslag: sterk der notatene eller undersøkelsen viser stor effekt, svak der effekten bare er forsøkt eller begrenset.',
+calh:'Koblinger for eventkalenderen',calp:'De direkte effektene av det foreslåtte tiltaket, fra gruppens notatbok. «Endrer» viser hvilken del av transformativ endring hver kobling virker på: holdninger, praksis eller strukturer.',
+th_from:'Fra',th_eff:'Effekt',th_to:'Til',th_why:'Hvorfor',th_str:'Styrke',th_chg:'Endrer',views:'holdninger',practices:'praksis',structures:'strukturer',w1:'svak',w2:'middels',w3:'sterk',
+i_h:'Slik leser du kartet',i_tag:'{a} aktører, {f} press og forhold, {c} koblinger',
+i_p1:'Hver pil er en årsak og en virkning. {+} betyr at mer av det ene gir mer av det andre; {-} betyr at mer gir mindre.',
+i_p2:'Slå på <b>Tiltak: eventkalender</b> for å legge til det foreslåtte tiltaket og se hvordan det sprer seg i systemet, eller trykk <b>Spill av</b> for å se det steg for steg.',
+i_p3:'Klikk på en blokk for å se hva som driver den og hva den påvirker. Slå på <b>Detaljer</b> for å se hva hver blokk inneholder, eller en <b>sløyfe</b> for å følge en tilbakekobling. Slå på <b>Ringvirkninger</b> og klikk på en blokk for å følge de indirekte effektene flere steg ut.',
+i_p4:'Heltrukne piler er direkte effekter; prikkete linjer (i Ringvirkninger) er indirekte. Blå linjer viser positive effekter (+) og røde linjer negative effekter (−). <b>Styrke</b> tegner sterke koblinger tykkere; styrkene er første anslag som gruppen bør sjekke.',
+actor:'Aktør',factor:'Press eller forhold',incl:'Inneholder',driven:'Påvirkes av',affects:'Påvirker',found:'Funnet i',added:'lagt til',changes:'endrer',lsteps:'Steg',
+r_h:'Ringvirkninger fra {n}',r_tag:'{k} blokker nås innen {m} steg',r_p:'Prikkete linjer er indirekte effekter, blå for + og rød for −. Fortegnet er den samlede effekten langs kjeden: {+} betyr at mer {n} gir mer av det, {-} gir mindre. Tallene på blokkene teller stegene. Heltrukne piler er direkte effekter; prikkete linjer er indirekte.',
+toc_h:'Endringsteori',toc_p:'Direkte effekter som endrer <b>holdninger</b>: {v}, <b>praksis</b>: {p}, <b>strukturer</b>: {s}. Mesteparten av endringen starter med hvordan Tromsø blir sett og hva folk velger å gjøre; de strukturelle effektene kommer gjennom Visit Tromsø og kommunen.',
+st1:'Steg 1, direkte',stn:'Steg {d}, indirekte',via:'via',
+a_h:'Eventkalenderen, steg for steg',a_start:'Start',a_of:'Steg {k} av {n}',a_p:'Pilene vokser ut fra eventkalenderen ett steg om gangen. Tidligere steg blir grå. Blått er en positiv effekt (+), rødt en negativ (−). Trykk Stopp eller klikk på kartet for å utforske fritt.',a_s0:'Start: hvem som driver kalenderen',a_s1:'Steg 1, direkte effekter',a_sn:'Steg {d}, ringvirkninger',
+withAct:' · med eventkalender-tiltaket',hide:'Skjul kontroller',showc:'Vis kontroller',
+srcP:'Plakat med lapper',srcM:'Håndtegnet tankekart',srcK:'Kumu-kart',srcS:'Sticky Studio-tavle',srcN:'Notatbok og intervju',lang:'Språk',note:''},
+se:{title:'Turisma Romssas vuogádahkan',
+act:'Doaibma: dáhpáhuskaleandar',play:'▶ Álggat',stop:'■ Bisset',replay:'↺ Álggat ođđasit',show:'Čájet',det:'Bienat',wt:'Gievrrodat',rip:'Váikkuhusat',steps:'Lávkkit',loops:'Rieggát',clr:'Sihko',dark:'Seavdnjes',light:'Čuovgat',exp:'Vurke',
+g_act:'Evttohuvvon doaibma',g_gov:'Stivren',g_ppl:'Galledeaddjit ja jahkodagat',g_biz:'Ealáhusat ja ekonomiija',g_nat:'Luondu ja dálkkádat',g_com:'Ássit ja servodat',g_inf:'Infrastruktuvra ja johtolat',plusleg:'eanet dagaha eanet',minusleg:'eanet dagaha unnit',
+th_from:'Gos',th_eff:'Váikkuhus',th_to:'Gosa',th_why:'Manin',th_str:'Gievrrodat',
+i_h:'Mo lohkat kártta',actor:'Oasálaš',lang:'Giella',R1b:'R1 Postakoartariekkis',B1b:'B1 Geasuhus gollá',R2b:'R2 Ássit masset saji',
+note:'Sámegiel veršuvdna lea álgu: namat ja boallut leat sámegillii, guhkit čilgehusat leat dárogillii. (Samisk versjon er et utkast: navn og knapper er på samisk, lengre forklaringer på norsk.)'}
+};
+const TD={
+nb:{n:{
+vt:['Visit Tromsø\n& partnere','Destinasjonsselskap for markedsføring og forvaltning med et stort partnernettverk. Alle kan bli medlem: hoteller, turoperatører, butikker og verksteder. Det kan bare stille enkle krav til partnerne uten å stenge ute små bedrifter, så det jobber gjennom synlighet, merket «Approved by», guideopplæring og lobbyarbeid for regulering.',['Partnernettverk','Destination Leadership Council','Merket «Approved by»','Guideopplæring','Eksisterende eventkalender']],
+kom:['Tromsø\nkommune','Kommunen planlegger arealbruk, infrastruktur og offentlige tjenester, men har begrenset myndighet over aktivitet i naturen. Den gjennomførte innbyggerundersøkelsen i 2025 og tåleevneanalysen, som gir rødt på den sosiale dimensjonen, transport og klima, og forbereder en besøksbidrag-ordning (turistskatt).',['Tåleevneanalyse','Innbyggerundersøkelse 2025','Besøksbidrag','Reiselivsstrategi 2019']],
+tour:['Turister','Besøkende kommer hovedsakelig for nordlyset om vinteren og med cruiseskip. Notatene viser til rundt 49 000 gjester i måneden i Tromsø-regionen (SSB).',['Nordlysturister','Cruisepassasjerer','Skiturister','Sommer, midnattssol','Bil- og bobilturister']],
+res:['Lokale innbyggere','Rundt 13 % av innbyggerne jobber i reiselivet og 17 % leier ut bolig. Folk under 30 er mest negative til turisme. I undersøkelsen fra 2025 sa 44 % at de føler seg som fremmede i sitt eget nærmiljø.',['Arbeidende skattebetalere','Studenter','Barn og unge','Eldre','Flyktninger og nyankomne','Sesongarbeidere']],
+biz:['Lokale bedrifter','Lokalt eide butikker, restauranter, kafeer, barer og kulturscener. De tjener på turistenes forbruk, og pengene blir i byen, men de blir underbydd av ulovlige aktører.',['Restauranter og kafeer','Barer og uteliv','Butikker og suvenirer','Kunst og håndverk','Scener']],
+guide:['Guide- og\nturselskaper','Driver nordlysjakt, hundekjøring, hvalsafari og fotturer. Noen er lokale, men mange eies fra utenfor Tromsø, så en del av overskuddet og skatten forsvinner ut av regionen. Guidene er ofte sesongarbeidere.',['Lokale turoperatører','Turoperatører eid utenfra','Sesongguider']],
+nat:['Natur &\nmiljø','Hovedattraksjonen: nordlys, fjorder, fjell og dyreliv. Arktiske naturområder er sårbare og bruker lang tid på å komme seg.',['Landskap','Dyreliv: rein, hval','Planteliv','Biologisk mangfold og leveområder','Vær og årstider']],
+hotel:['Hoteller &\nAirbnb','Hoteller, vandrerhjem og Airbnb. Korttidsutleie tar boliger ut av markedet for langtidsleie.',['Hoteller','Vandrerhjem','Airbnb','Campingplasser']],
+cruise:['Cruiserederier','Ekspedisjonsskip og store cruiseskip legger til i havna og bringer tusenvis av passasjerer på noen få timer.',['AECO-ekspedisjonscruise','Store cruiseskip','Utflukter i land']],
+mkt:['Markedsførings-\nfortelling','Tromsø markedsføres som en arktisk attraksjon: nordlys, dyreliv og friluftseventyr. Hverdagslivet og kulturen i byen er nesten usynlig, og samisk kultur presenteres som en attraksjon. Kommunen anbefaler å bruke informasjon til å styre besøkende til egnede steder.',['Natur på Instagram','Bildet av en «arktisk lekeplass»','Bilbaserte reiseruter']],
+rules:['Regler &\nregulering','Rammeverket er svakt: reiselivet har blitt behandlet som en hobby og ikke en næring, og det finnes få regler for kommersiell bruk av naturen. Visit Tromsø ber selv om et ordentlig rammeverk.',['Medlemskriterier','Miljøfyrtårn, ISO 14001','AECO-retningslinjer','Arbeidstilsynet, Økokrim']],
+peak:['Sesongtopper','Nordlyssesongen samler de besøkende i noen få vintermåneder, og cruiseanløp samler dem på noen få timer.',['Nordlyssesong, nov.–mars','Cruisedager','Ferier']],
+tours:['Naturbaserte\nturer','Mange turoperatører tar gjestene med til de samme stedene samme kveld, ofte i områder med lite tilrettelegging.',['Nordlysjakt','Hundekjøring','Reinopplevelser','Hvalsafari','Truger og ski']],
+traffic:['Biltrafikk\n& parkering','Leiebiler, bobiler og turbusser kjører til utsiktspunkter og parkerer langs veiene.',['Leiebiler','Bobiler','Turbusser','Kjøring i terrenget','Parkering langs veien']],
+pnat:['Press på\nnaturen','Gjentatte besøk sliter ned sårbare steder.',['Tråkk, ferdsel utenfor sti','Søppel og plast','Støy','Lysforurensning','Forstyrret dyreliv']],
+clim:['Reise-\nutslipp','Langdistanseflyvninger og cruiseskip. Notatene viser til rundt 544 kg CO2 per tysk besøkende, 1 782 kg per amerikansk og 1 837 kg per kinesisk besøkende.',['Fly','Cruiseutslipp i havna','Bilbruk']],
+crowd:['Trengsel\ni byen','Gater, torg og havnepromenaden fylles opp på stedene der innbyggerne jobber, handler og møter venner.',['Havnepromenaden','Sentrum','Cruisedager']],
+house:['Boligpress','9 av 10 innbyggere sier det er vanskelig å leie, og 8 av 10 sier at turismen øker boligprisene.',['Leiepriser','Studentboliger','Boliger for sesongarbeidere']],
+qol:['Tilhørighet &\nlivskvalitet','Tåleevneanalysen gir rødt på den sosiale dimensjonen. Tap av kulturell identitet merkes mest av folk under 30.',['Kulturell identitet','Sosiale normer','Tap av kulturelle møteplasser','44 % føler seg fremmede']],
+cult:['Lokal kultur\n& arrangementer','Konserter, teater, film, festivaler og matmarkeder skjer hele tiden, men informasjonen er spredt på Facebook og små nettsider.',['Konserter, jam sessions','Teater, dans, standup','Filmvisninger','Festivaler, matmarkeder','Utstillinger']],
+infra:['Press på veier\n& tjenester','Veier, parkering, flyplass, havn, busser og sykehus er dimensjonert for innbyggerne, ikke for toppene. Tåleevneanalysen gir rødt på transport.',['Veier og parkering','Flyplass og havn','Kollektivtransport','Sykehus','Toaletter og fasiliteter']],
+safe:['Trafikkfare','8 av 10 innbyggere ser trafikkfare fra turismen: sjåfører som er uvant med vinterveier og biler som stopper for nordlyset.',['Ulykker på vinterføre','Stopp i veibanen','Redningsaksjoner']],
+econ:['Lokal økonomi\n& arbeidsplasser','Turismen gir arbeidsplasser og en mer levende by med flere kafeer og restauranter. Innbyggere som jobber i reiselivet er mest positive.',['Arbeidsplasser','Sesongjobber','Skatteinntekter']],
+leak:['Penger som\nforlater Tromsø','En stor del av pengene fra turismen er ikke tilgjengelig for lokalsamfunnet eller staten.',['Turoperatører eid andre steder','Svart inntekt','Hvitvasking']],
+illegal:['Ulovlige\naktører','Uregistrerte aktører underbyr prisene. Visit Tromsø kaller dem det største problemet i dag, og Økokrim melder om hvitvasking i bransjen.',['Svart arbeid','Ingen sikkerhetsstandarder','Ingen guideopplæring']],
+cal:['Lokal\neventkalender','Foreslått tiltak. Visit Tromsø gjør eventkalenderen sin til en felles oversikt over hva som faktisk skjer i Tromsø, for både besøkende og innbyggere. Arrangører legger inn arrangementer gjennom et enkelt skjema, som på heibalsfjord.no, og en innholdskoordinator sjekker og publiserer dem. Visit Tromsø eier og finansierer kalenderen gjennom markedsføringsarbeidet; arrangørene og koordinatoren holder den oppdatert sammen. Den starter som et tremåneders pilotprosjekt.',['Innsendingsskjema for arrangører','Innholdskoordinator','Retningslinjer for publisering','Gangavstand og bussinfo','Tremåneders pilot']],
+vid:['Ukentlige\neventvideoer','Korte ukentlige videoer, «Hva skjer i Tromsø denne uka?», på Instagram og Facebook, laget fra kalenderen og sortert etter kategori: familie, konserter, humor, sport og kultur.',['Reels på Instagram og Facebook','Familiearrangementer','Konserter og humor','Sport og kultur']]
+},e:{
+'vt>mkt':'Visit Tromsø bestemmer hvordan Tromsø markedsføres','mkt>tour':'Bildet av en arktisk attraksjon trekker naturinteresserte besøkende','mkt>cult':'Kulturen forblir usynlig for besøkende når markedsføringen bare viser natur','mkt>traffic':'Reiseruter bygd rundt avsidesliggende utsiktspunkter forutsetter bil',
+'tour>peak':'Besøkende kommer mest i nordlyssesongen og på cruisedager','cruise>peak':'Skipsanløp bringer tusenvis av passasjerer på noen få timer','tour>cruise':'Større etterspørsel gir flere cruiseanløp','nat>cruise':'Arktisk natur og dyreliv trekker cruiserederier til Tromsø',
+'traffic>clim':'Eksos fra leiebiler, bobiler og turbusser','cruise>clim':'Skipsutslipp i havna','tour>clim':'Langdistanseflyvninger','nat>tour':'Nordlys, fjorder og dyreliv er grunnen til at folk kommer','nat>peak':'Mørke vintre og nordlyset bestemmer sesongen',
+'tour>tours':'Besøkende bestiller nordlysjakt, hundekjøring og hvalsafari','guide>tours':'Turoperatørene leverer turene, ofte til de samme stedene','tours>pnat':'Mange grupper på de samme stedene, gjentatt hele sesongen','tours>traffic':'Busser og minibusser kjører ut hver kveld','tour>traffic':'Leiebiler og bobiler',
+'traffic>pnat':'Kjøring i terrenget og parkering langs veien ved utsiktspunkter','traffic>safe':'Sjåfører som er uvant med vinterveier, biler som stopper for nordlyset','traffic>infra':'Veier og parkeringsplasser fylles opp','pnat>nat':'Tråkk, søppel, støy og forstyrrelser forringer leveområder','clim>nat':'Oppvarming endrer arktiske økosystemer og snøsesongen',
+'peak>crowd':'Mange besøkende samtidig fyller sentrum','peak>infra':'Kapasiteten er dimensjonert for innbyggerne, ikke for toppene','peak>house':'Sesongbehov for senger og boliger til arbeidere','peak>safe':'Flere folk og biler samtidig','peak>econ':'Sesongjobber og forbruk','peak>cult':'Kulturelle møteplasser blir turiststeder',
+'hotel>house':'Korttidsutleie tar boliger ut av markedet','tour>hotel':'Besøkende trenger senger','house>qol':'Vanskelig å leie, høye priser','crowd>qol':'Kjente steder slutter å føles som hjemme','infra>qol':'Fulle veier og parkeringsplasser, travlere busser og sykehus','safe>infra':'Ulykker og redningsaksjoner belaster nødetatene',
+'res>cult':'Innbyggerne skaper byens kulturliv','cult>qol':'Kulturlivet gir tilhørighet','qol>res':'Former hva innbyggerne synes om turismen','res>kom':'Innbyggerne betaler skatt til kommunen og sier fra gjennom undersøkelser og valg','nat>res':'Naturen er en del av hverdagen og identiteten til innbyggerne',
+'tour>biz':'Turistenes forbruk i butikker, kafeer og på scener','res>biz':'Lokale kunder hele året','biz>econ':'Inntekter fra lokalt eide bedrifter blir i byen','guide>econ':'Arbeidsplasser for guider','guide>leak':'Turoperatører eid andre steder tar overskuddet ut',
+'illegal>leak':'Svart inntekt og hvitvasking','illegal>guide':'Lave priser presser ut lovlige turoperatører','illegal>biz':'Urettferdig konkurranse for lokale bedrifter','illegal>pnat':'Ingen retningslinjer eller opplæring for bruk av naturen','leak>econ':'Mindre penger blir igjen i lokalsamfunnet',
+'econ>res':'Arbeidsplasser og en mer levende by','econ>kom':'Skatteinntekter til offentlige tjenester','econ>vt':'Partneravgifter og et sterkere nettverk','kom>rules':'Lager lokale regler, med begrenset myndighet over bruk av naturen','vt>rules':'Lobbyerer for et rammeverk mot ulovlige aktører',
+'rules>illegal':'Håndheving fjerner ulovlige aktører','rules>tours':'Retningslinjer begrenser hvor og hvordan turer drives','kom>infra':'Investering i veier, parkering og tjenester letter presset','vt>guide':'Partnerskap, merket «Approved by» og guideopplæring','vt>biz':'Synlighet for partnerbedrifter',
+'vt>peak':'Prøver å spre besøkende over sesonger og cruisetider','kom>vt':'Samarbeid om strategi, undersøkelser og regulering',
+'vt>cal':'Visit Tromsø eier kalenderen, finansierer den gjennom markedsføringen og har en koordinator som holder den ved like','cult>cal':'Arrangører legger inn egne arrangementer gjennom et enkelt skjema','cal>vid':'Ukas arrangementer blir til «Hva skjer i Tromsø»-videoene','cal>cult':'Små arrangører og scener får synlighet og publikum',
+'vid>cult':'Viser lokale arrangementer for besøkende og innbyggere i sosiale medier','cal>mkt':'Flytter fortellingen fra arktisk attraksjon til levende by','vid>mkt':'Viser hverdagslivet i byen, ikke bare natur','cal>tours':'Noen besøkende velger en konsert eller utstilling framfor enda en tur, særlig om kvelden og i dårlig vær',
+'cal>traffic':'Arrangementer i gangavstand eller med buss, med transportinfo for hvert arrangement','cal>crowd':'Sprer besøkende på flere scener og bydeler i stedet for de samme få stedene','cal>peak':'Arrangementer som promoteres i travle perioder og utenfor sesong sprer besøkende over tid','cal>biz':'Besøkende bruker penger på lokale scener, matmarkeder og kafeer',
+'cal>qol':'Innbyggerne føler seg sett og får ett sted å finne ut hva som skjer i byen','cal>vt':'Et sterkere partnernettverk og mer lokal legitimitet for Visit Tromsø','cal>kom':'Følger opp kommunens råd om besøksinformasjon, bilbruk, samarbeid og spredning av besøkende'},
+L:{R1:['R1 Postkortsløyfen (forsterkende)','Naturfokusert markedsføring gir flere besøkende, og forbruket deres styrker partnerne og Visit Tromsø, som markedsfører det samme bildet igjen. Ingenting i denne sløyfen bremser veksten.'],
+B1:['B1 Attraksjonen slites ned (balanserende)','Flere besøkende gir flere turer til de samme stedene, og flere fly og cruiseskip gir mer utslipp. Begge deler sliter ned naturen folk kom for. Det virker sakte, så skaden viser seg lenge etter veksten.'],
+R2:['R2 Innbyggerne mister fotfeste (forsterkende kjede)','Toppene gir trengsel i byen, belaster veier, parkering, busser og sykehus, tar boliger og kulturelle møteplasser, og svekker innbyggernes tilhørighet. Innbyggerne deltar da mindre i byens kulturliv, noe som svekker tilhørigheten ytterligere.']}},
+se:{n:{
+vt:['Visit Tromsø\n& ovttasbargit'],kom:['Romssa\ngielda'],tour:['Turisttat'],res:['Báikkálaš ássit'],biz:['Báikkálaš\nfitnodagat'],guide:['Oahpisteaddji- ja\nmátkefitnodagat'],nat:['Luondu &\nbiras'],hotel:['Hotellat &\nAirbnb'],cruise:['Cruise-\nfanasfitnodagat'],
+mkt:['Márkanfievrridan-\nmuitalus'],rules:['Njuolggadusat\n& stivren'],peak:['Jahkodatallagasat'],tours:['Luonddu-\nmátkkit'],traffic:['Biilajohtolat\n& parkeren'],pnat:['Deaddu\nluonddu ala'],clim:['Mátke-\nluoitimat'],crowd:['Stuibmi\ngávpogis'],house:['Ássandeaddu'],qol:['Gullevašvuohta &\neallinkvalitehta'],
+cult:['Báikkálaš kultuvra\n& dáhpáhusat'],infra:['Deaddu geainnuide\n& bálvalusaide'],safe:['Johtolatvárra'],econ:['Báikkálaš ekonomiija\n& barggut'],leak:['Ruđat mat\nvulget Romssas'],illegal:['Lobiheamit\ndoaibmit'],cal:['Báikkálaš\ndáhpáhuskaleandar'],vid:['Vahkkosaš\ndáhpáhusvideot']},
+e:{},L:{R1:['R1 Postakoartariekkis'],B1:['B1 Geasuhus gollá'],R2:['R2 Ássit masset saji']}}
+};
+
+Object.assign(UI.se,{
+lead:'Mo galledeaddjit, mátkefitnodagat, ássit, gielda ja luondu váikkuhit guhtet guimmiideaset, ja gos deaddu lassána. Ivdnejuvvon blohkat leat váldooasálaččat; ravdaiguin blohkat leat deattut ja dilálašvuođat dan gaskkas. Coahkkal blohka vai oainnát čatnosiid.',
+playT:'Čájet dáhpáhuskaleandara lávki lávkkis',
+xpng:'Kártagovva (PNG)',xpdf:'Kárta PDF:n',xhtml:'HTML-fiila',xcsv:'Čatnostabealla (CSV)',xlink:'Máŋge liŋkka',
+allh:'Buot čatnosat',allp:'Buot njuolat kárttas, ja manin dat leat doppe. Gievrrodat lea vuosttaš árvvoštallan: gievrras go notáhtat dahje iskkadeapmi čájehit stuorra váikkuhusa, heajos go váikkuhus lea dušše geahččaluvvon dahje ráddjejuvvon.',
+calh:'Dáhpáhuskaleandara čatnosat',calp:'Evttohuvvon doaimma njuolgga váikkuhusat, joavkku notáhtagirjjis. «Rievdada» čájeha makkár oasi transformatiivvalaš rievdadusas juohke čatnos váikkuha: oainnuid, geavadagaid dahje struktuvrraid.',
+th_chg:'Rievdada',views:'oainnut',practices:'geavadagat',structures:'struktuvrrat',w1:'heajos',w2:'gaskageardán',w3:'gievrras',
+i_tag:'{a} oasálačča, {f} deattu ja dilálašvuođa, {c} čatnosa',
+i_p1:'Juohke njuolla lea sivva ja váikkuhus. {+} mearkkaša ahte eanet ovtta áššis dagaha eanet nuppis; {-} mearkkaša ahte eanet dagaha unnit.',
+i_p2:'Coahkkal <b>Doaibma: dáhpáhuskaleandar</b> vai evttohuvvon doaibma lasihuvvo ja oainnát mo dat váikkuha vuogádahkii, dahje coahkkal <b>Álggat</b> vai oainnát dan lávki lávkkis.',
+i_p3:'Coahkkal blohka vai oainnát mii dasa váikkuha ja maid dat ieš váikkuha. Coahkkal <b>Bienat</b> vai oainnát maid juohke blohkka sisttisdoallá, dahje <b>riekkis</b> vai čuovut máhccanriekkis. Coahkkal <b>Váikkuhusat</b> ja de blohka vai čuovut eahpenjuolgga váikkuhusaid moanat lávkki guhkás.',
+i_p4:'Ollislaš njuolat leat njuolgga váikkuhusat; čuoggáid linját (Váikkuhusain) leat eahpenjuolgga váikkuhusat. Alit linját leat positiiva váikkuhusat (+) ja rukses linját negatiiva váikkuhusat (−). <b>Gievrrodat</b> sárgu gievrras čatnosiid assábun; gievrrodagat leat vuosttaš árvvoštallamat maid joavku galgá dárkkistit.',
+factor:'Deaddu dahje dilálašvuohta',incl:'Sisttisdoallá',driven:'Váikkuhuvvo',affects:'Váikkuha',found:'Gávdno',added:'lasihuvvon',changes:'rievdada',lsteps:'Lávkkit',
+r_h:'Váikkuhusat: {n}',r_tag:'{k} blohka olahuvvojit {m} lávkkis',r_p:'Čuoggáid linját leat eahpenjuolgga váikkuhusat, alit + ja rukses −. Mearka lea oppalaš váikkuhus olles ráidus: {+} mearkkaša ahte eanet {n} dagaha eanet, {-} unnit. Logut blohkaid alde čájehit lávkkiid. Ollislaš njuolat leat njuolgga váikkuhusat; čuoggáid linját leat eahpenjuolgga.',
+toc_h:'Rievdadusteoriija',toc_p:'Njuolgga váikkuhusat mat rievdadit <b>oainnuid</b>: {v}, <b>geavadagaid</b>: {p}, <b>struktuvrraid</b>: {s}. Eanaš rievdadus álgá das mo Romsa oidno ja maid olbmot válljejit dahkat; struktuvrralaš váikkuhusat bohtet Visit Tromsø ja gieldda bokte.',
+st1:'Lávki 1, njuolgga',stn:'Lávki {d}, eahpenjuolgga',via:'bokte:',
+a_h:'Dáhpáhuskaleandar, lávki lávkkis',a_start:'Álgu',a_of:'Lávki {k} / {n}',a_p:'Njuolat šaddet dáhpáhuskaleandaris ovtta lávkki hávális. Ovddit lávkkit šaddet ránesin. Alit lea positiiva váikkuhus (+), rukses negatiiva (−). Coahkkal Bisset dahje kártta vai sáhtát friija guorahallat.',a_s0:'Álgu: geat dollet kaleandara johtui',a_s1:'Lávki 1, njuolgga váikkuhusat',a_sn:'Lávki {d}, viidáset váikkuhusat',
+withAct:' · dáhpáhuskaleandariin',hide:'Čiega stivrenboaluid',showc:'Čájet stivrenboaluid',
+srcP:'Lappoplakáhta',srcM:'Gieđain sárgojuvvon jurddakárta',srcK:'Kumu-kárta',srcS:'Sticky Studio -tábla',srcN:'Notáhtagirji ja jearahallan',
+note:'Sámegiel teaksta lea vuosttaš veršuvdna ja sáhttá sisttisdoallat boasttuvuođaid. Coahkkal «Evttot divvuma» jus fuobmát juoidá. (Den samiske teksten er et første utkast og kan inneholde feil.)'
+});
+TD.se.n={
+vt:['Visit Tromsø\n& ovttasbargit','Mátkeealáhusa márkanfievrridan- ja hálddašanorganisašuvdna mas lea stuorra ovttasbargofierpmádat. Buohkat sáhttet šaddat lahttun: hotellat, mátkefitnodagat, gávppit ja bargobájit. Dat sáhttá bidjat dušše álkis gáibádusaid ovttasbargiide, amas smávva fitnodagat šaddat olggobealde, nu ahte dat bargá oinnolašvuođa, «Approved by» -mearkka, oahpisteaddjioahpahusa ja lobbybarggu bokte.',['Ovttasbargofierpmádat','Destination Leadership Council','«Approved by» -mearka','Oahpisteaddjioahpahus','Dálá dáhpáhuskaleandar']],
+kom:['Romssa\ngielda','Gielda plána areálageavaheami, infrastruktuvrra ja almmolaš bálvalusaid, muhto das lea ráddjejuvvon váldi doaimmaid badjel luonddus. Dat čađahii ássiidiskkadeami 2025:s ja nagodananalysa (tåleevneanalyse), mii addá rukses árvvoštallama sosiála dimenšuvdnii, johtolahkii ja dálkkádahkii, ja ráhkkanahttá galledanmávssu (turistavearu).',['Nagodananalysa','Ássiidiskkadeapmi 2025','Galledanmáksu','Mátkeealáhusstrategiija 2019']],
+tour:['Turisttat','Galledeaddjit bohtet eanaš guovssahasa dihte dálvet ja cruise-fanasiin. Notáhtat čujuhit sullii 49 000 guossái mánus Romssa guovllus (SSB).',['Guovssahasturisttat','Cruise-mátkkošteaddjit','Čuoigaturisttat','Geassi, gaskaijabeaivváš','Biila- ja bobiilamátkkošteaddjit']],
+res:['Báikkálaš ássit','Sullii 13 % ássiin barget mátkeealáhusas ja 17 % láigoheaba ássodaga. Olbmot vuollel 30 jagi leat eanemus negatiivvat turismii. 2025 iskkadeamis 44 % dadje ahte sii dovdet iežaset amasin iežaset lagasbirrasis.',['Bargi vearromáksit','Studeanttat','Mánát ja nuorat','Boarrásat','Báhtareaddjit ja ođđa sisafárrejeaddjit','Jahkodatbargit']],
+biz:['Báikkálaš\nfitnodagat','Báikkálaččat oamastuvvon gávppit, restoráŋŋat, kaféat, bárat ja kulturlávddit. Dat ožžot sisaboađu gallededdjiid geavahemiin, ja ruđat bissot gávpogis, muhto lobiheamit doaibmit vuoliduvvot hattiid.',['Restoráŋŋat ja kaféat','Bárat ja ijaeallin','Gávppit ja muittut','Dáidda ja duodji','Lávddit']],
+guide:['Oahpisteaddji- ja\nmátkefitnodagat','Doaimmahit guovssahasbivddu, beatnatvuodjima, fálesgeahččama ja vánddardemiid. Muhtumat leat báikkálaččat, muhto ollugat oamastuvvojit Romssa olggobealde, nu ahte oassi vuoittus ja vearus manná guovllus eret. Oahpisteaddjit leat dávjá jahkodatbargit.',['Báikkálaš mátkefitnodagat','Olgguldasat oamastuvvon fitnodagat','Jahkodatoahpisteaddjit']],
+nat:['Luondu &\nbiras','Váldogeasuhus: guovssahas, vuonat, várit ja eallit. Árktalaš eallinbirrasat leat hearkkit ja dárbbašit guhkes áiggi buorránit.',['Eanadat','Eallit: bohccot, fálát','Šattut','Luonddušláddjiivuohta ja eallinbirrasat','Dálki ja jahkodagat']],
+hotel:['Hotellat &\nAirbnb','Hotellat, hostellat ja Airbnb. Oanehisáigge láigoheapmi váldá ássodagaid eret guhkesáiggi láigomárkanis.',['Hotellat','Hostellat','Airbnb','Leairasajit']],
+cruise:['Cruise-\nfanasfitnodagat','Ekspedišuvdnafatnasat ja stuorra cruise-fatnasat bohtet hámmanii ja buktet duháhiid mátkkošteddjiid moatti diimmus.',['AECO ekspedišuvdnacruise','Stuorra cruise-fatnasat','Mátkkit gáddái']],
+mkt:['Márkanfievrridan-\nmuitalus','Romsa márkanfievrriduvvo árktalaš geasuhussan: guovssahas, eallit ja olgoeallinfearánat. Gávpoga beaivválaš eallin ja kultuvra eai oidno measta ollege, ja sámi kultuvra čájehuvvo geasuhussan. Gielda ávžžuha geavahit dieđuid stivret gallededdjiid heivvolaš báikkiide.',['Luondu Instagramas','«Árktalaš stoahkanbáiki» -govva','Biilavuđot mátkeplánat']],
+rules:['Njuolggadusat\n& stivren','Rámma lea heajos: mátkeealáhus lea gieđahallojuvvon dego astoáiggedoaibma iige ealáhussan, ja leat unnán njuolggadusat luonddu kommersiála geavaheapmái. Visit Tromsø ieš bivdá riekta rámma.',['Lahttovuođaeavttut','Miljøfyrtårn, ISO 14001','AECO njuolggadusat','Bargobearráigeahčču, Økokrim']],
+peak:['Jahkodat-\nallagasat','Guovssahasáigodat čohkke gallededdjiid moatti dálvemánnui, ja cruise-fatnasat čohkkejit sin moatti diibmui.',['Guovssahasáigodat, skábmamánus njukčamánnui','Cruise-beaivvit','Lupmut']],
+tours:['Luonddu-\nmátkkit','Ollu mátkefitnodagat dolvot guossiid seamma báikkiide seamma eahkeda, dávjá guovlluide main lea unnán láhčin.',['Guovssahasbivdu','Beatnatvuodjin','Boazovásáhusat','Fálesgeahččan','Gábmagat ja čuoigan']],
+traffic:['Biilajohtolat\n& parkeren','Láigobiillat, bobiillat ja mátkebussat vudjet oaidnobáikkiide ja parkerejit geaidnoravddaid.',['Láigobiillat','Bobiillat','Mátkebussat','Meahcceviodjin','Parkeren geaidnoravddas']],
+pnat:['Deaddu\nluonddu ala','Dávjjit galledeamit gollet hearkkes báikkiid.',['Duolbman, vázzin bálgáid olggobealde','Rustet ja plásttat','Šlámma','Čuovganuoskkideapmi','Eallit ballet']],
+clim:['Mátke-\nluoitimat','Guhkes girdimat ja cruise-fatnasat. Notáhtat čujuhit sullii 544 kg CO2 duiskka galledeaddji nammii, 1 782 kg amerihkálaš ja 1 837 kg kiinnálaš galledeaddji nammii.',['Girdit','Cruise-luoitimat hámmanis','Biilageavaheapmi']],
+crowd:['Stuibmi\ngávpogis','Gáhtat, šilljut ja hámmangáddi dievvet dain báikkiin gos ássit barget, oastet ja deaivvadit ustibiiguin.',['Hámmangáddi','Guovddáš','Cruise-beaivvit']],
+house:['Ássandeaddu','9 10 ássis dadjet ahte lea váttis láigohit, ja 8 10 ássis dadjet ahte turisma lasiha ássodathattiid.',['Láigohattit','Studeantaássodagat','Ássodagat jahkodatbargiide']],
+qol:['Gullevašvuohta &\neallinkvalitehta','Nagodananalysa addá rukses árvvoštallama sosiála dimenšuvdnii. Olbmot vuollel 30 jagi dovdet eanemusat ahte kultuvrralaš identitehta láhppo.',['Kultuvrralaš identitehta','Sosiála norpmat','Kulturbáikkit láhppojit','44 % dovdet iežaset amasin']],
+cult:['Báikkálaš kultuvra\n& dáhpáhusat','Konseartta, teáhter, filbma, festiválat ja borramušmárkanat dáhpáhuvvet álelassii, muhto dieđut leat bieđganan Facebookii ja smávva neahttasiidduide.',['Konseartta, jam sessions','Teáhter, dánsun, standup','Filbmačájáhusat','Festiválat, borramušmárkanat','Čájáhusat']],
+infra:['Deaddu geainnuide\n& bálvalusaide','Geainnut, parkeren, girdišillju, hámman, bussat ja buohcciviessu leat ráhkaduvvon ássiide, eai allagasaide. Nagodananalysa addá rukses árvvoštallama johtolahkii.',['Geainnut ja parkeren','Girdišillju ja hámman','Almmolaš johtolat','Buohcciviessu','Hivssegat ja fasilitehtat']],
+safe:['Johtolatvárra','8 10 ássis oidnet johtolatváráid turismma dihte: vuddjiid geat eai leat hárjánan dálvegeainnuide, ja biillaid mat orustit guovssahasa dihte.',['Lihkuheamit dálvegeainnuin','Orustit geainnu alde','Gádjundoaimmat']],
+econ:['Báikkálaš ekonomiija\n& barggut','Turisma addá bargosajiid ja eallilat gávpoga eanet kaféaiguin ja restoráŋŋaiguin. Ássit geat barget mátkeealáhusas leat eanemus positiivvat.',['Bargosajit','Jahkodatbarggut','Vearrosisaboahtu']],
+leak:['Ruđat mat\nvulget Romssas','Stuorra oassi ruđain mat dinejuvvojit turismmas eai leat báikkálaš servodaga dahje stáhta olámuttus.',['Fitnodagat oamastuvvon eará sajis','Čáhppes sisaboahtu','Ruhtabassan']],
+illegal:['Lobiheamit\ndoaibmit','Registrerekeahtes doaibmit vuolidit hattiid. Visit Tromsø gohčoda sin stuorimus váttisvuohtan odne, ja Økokrim muitala ruhtabassamis ealáhusas.',['Čáhppes bargu','Eai sihkarvuođastandárddat','Ii oahpisteaddjioahpahus']],
+cal:['Báikkálaš\ndáhpáhuskaleandar','Evttohuvvon doaibma. Visit Tromsø dahká dáhpáhuskaleandaris oktasaš badjelgova das mii duođas dáhpáhuvvá Romssas, sihke gallededdjiide ja ássiide. Lágideaddjit sáddejit dáhpáhusaid álkis skovi bokte, nugo heibalsfjord.no:s, ja sisdoallokoordináhtor dárkkista ja almmuha daid. Visit Tromsø oamasta ja ruhtada dan márkanfievrridanbarggus; lágideaddjit ja koordináhtor ođasmahttet dan ovttas. Dat álgá golbma mánu pilohttan.',['Sáddenskovvi lágideddjiide','Sisdoallokoordináhtor','Almmuhannjuolggadusat','Vázzinguhkkodat ja bussadieđut','Golbma mánu pilohtta']],
+vid:['Vahkkosaš\ndáhpáhusvideot','Oanehis vahkkosaš videot, «Mii dáhpáhuvvá Romssas dán vahkus?», Instagramas ja Facebookas, ráhkaduvvon kaleandaris ja juhkkojuvvon kategoriijaid mielde: bearaš, konseartta, humor, valáštallan ja kultuvra.',['Reels Instagramas ja Facebookas','Bearašdáhpáhusat','Konseartta ja humor','Valáštallan ja kultuvra']]
+};
+TD.se.e={
+'vt>mkt':'Visit Tromsø mearrida mo Romsa márkanfievrriduvvo','mkt>tour':'Árktalaš geasuhusa govva geasuha luondduberošteaddji gallededdjiid','mkt>cult':'Kultuvra ii oidno gallededdjiide go márkanfievrridan čájeha dušše luonddu','mkt>traffic':'Mátkeplánat gáiddus oaidnobáikkiid birra gáibidit biilla',
+'tour>peak':'Galledeaddjit bohtet eanaš guovssahasáigodagas ja cruise-beaivviid','cruise>peak':'Fatnasat buktet duháhiid mátkkošteddjiid moatti diimmus','tour>cruise':'Eanet jearru buktá eanet cruise-fatnasiid','nat>cruise':'Árktalaš luondu ja eallit geasuhit cruise-fitnodagaid Romsii',
+'traffic>clim':'Luoitimat láigobiillain, bobiillain ja mátkebussain','cruise>clim':'Fanasluoitimat hámmanis','tour>clim':'Guhkes girdimat','nat>tour':'Guovssahas, vuonat ja eallit leat sivat manin olbmot bohtet','nat>peak':'Seavdnjes dálvvit ja guovssahas mearridit áigodaga',
+'tour>tours':'Galledeaddjit diŋgojit guovssahasbivddu, beatnatvuodjima ja fálesmátkkiid','guide>tours':'Mátkefitnodagat fállet mátkkiid, dávjá seamma báikkiide','tours>pnat':'Ollu joavkkut seamma báikkiin, olles áigodaga','tours>traffic':'Bussat ja smávva bussat vudjet olggos juohke eahkeda','tour>traffic':'Láigobiillat ja bobiillat',
+'traffic>pnat':'Meahcceviodjin ja parkeren geaidnoravddas oaidnobáikkiin','traffic>safe':'Vuddjiid geat eai leat hárjánan dálvegeainnuide, biillat mat orustit guovssahasa dihte','traffic>infra':'Geainnut ja parkerensajit dievvet','pnat>nat':'Duolbman, rustet, šlámma ja ballaheapmi billistit eallinbirrasiid','clim>nat':'Báhkkan rievdada árktalaš ekovuogádagaid ja muohtaáigodaga',
+'peak>crowd':'Ollu galledeaddjit seamma áigge dievvet guovddáža','peak>infra':'Kapasitehta lea ráhkaduvvon ássiide, ii allagasaide','peak>house':'Jahkodatdárbu seŋggaide ja bargiid ássodagaide','peak>safe':'Eanet olbmot ja biillat seamma áigge','peak>econ':'Jahkodatbarggut ja geavaheapmi','peak>cult':'Kulturbáikkit šaddet turistabáikin',
+'hotel>house':'Oanehisáigge láigoheapmi váldá ássodagaid márkanis eret','tour>hotel':'Galledeaddjit dárbbašit seŋggaid','house>qol':'Váttis láigohit, alla hattit','crowd>qol':'Oahpes báikkit eai šat dovdo dego ruoktu','infra>qol':'Dievva geainnut ja parkerensajit, eanet olbmot bussain ja buohcciviesus','safe>infra':'Lihkuheamit ja gádjundoaimmat noađuhit heahtebálvalusaid',
+'res>cult':'Ássit ráhkadit gávpoga kultureallima','cult>qol':'Kultureallin addá gullevašvuođa','qol>res':'Hábmii maid ássit jurddašit turismma birra','res>kom':'Ássit mákset vearu gildii ja čilgejit iežaset oaivila iskkademiid ja válggaid bokte','nat>res':'Luondu lea oassi ássiid árgabeaivvis ja identitehtas',
+'tour>biz':'Gallededdjiid geavaheapmi gávppiin, kaféain ja lávddiin','res>biz':'Báikkálaš kundarat olles jagi','biz>econ':'Sisaboahtu báikkálaččat oamastuvvon fitnodagain bissu gávpogis','guide>econ':'Bargosajit oahpisteddjiide','guide>leak':'Eará sajis oamastuvvon fitnodagat váldet vuoittu eret',
+'illegal>leak':'Čáhppes sisaboahtu ja ruhtabassan','illegal>guide':'Vuollegis hattit dulbmet lobálaš fitnodagaid olggos','illegal>biz':'Vuoiggatmeahttun gilvu báikkálaš fitnodagaide','illegal>pnat':'Eai njuolggadusat iige oahpahus luonddu geavaheapmái','leak>econ':'Unnit ruđat bissot báikkálaš servodagas',
+'econ>res':'Bargosajit ja eallilat gávpot','econ>kom':'Vearrosisaboahtu almmolaš bálvalusaide','econ>vt':'Ovttasbargomávssut ja gievrrat fierpmádat','kom>rules':'Mearrida báikkálaš njuolggadusaid, muhto das lea ráddjejuvvon váldi luonddu geavaheami badjel','vt>rules':'Lobbye rámma vuostá lobiheamit doaibmiid',
+'rules>illegal':'Bearráigeahčču čuolda lobiheamit doaibmiid eret','rules>tours':'Njuolggadusat ráddjejit gos ja mo mátkkit doaimmahuvvojit','kom>infra':'Investeremat geainnuide, parkeremii ja bálvalusaide geahpedit deattu','vt>guide':'Ovttasbargu, «Approved by» -mearka ja oahpisteaddjioahpahus','vt>biz':'Oinnolašvuohta ovttasbargofitnodagaide',
+'vt>peak':'Geahččala juohkit gallededdjiid jahkodagaid ja cruise-áiggiid badjel','kom>vt':'Ovttasbargu strategiija, iskkademiid ja regulerema birra',
+'vt>cal':'Visit Tromsø oamasta kaleandara, ruhtada dan márkanfievrridanbarggus ja das lea koordináhtor gii fuolaha dan','cult>cal':'Lágideaddjit sáddejit iežaset dáhpáhusaid álkis skovi bokte','cal>vid':'Vahku dáhpáhusat šaddet «Mii dáhpáhuvvá Romssas» -videon','cal>cult':'Smávva lágideaddjit ja lávddit ožžot oinnolašvuođa ja gehččiid',
+'vid>cult':'Čájeha báikkálaš dáhpáhusaid gallededdjiide ja ássiide sosiála mediain','cal>mkt':'Sirdá muitalusa árktalaš geasuhusas eallilis gávpogii','vid>mkt':'Čájeha gávpoga árgabeaivvi, ii dušše luonddu','cal>tours':'Muhtun galledeaddjit válljejit konseartta dahje čájáhusa eará mátkki sadjái, erenoamážit eahkedis ja heajos dálkkiin',
+'cal>traffic':'Dáhpáhusat vázzinguhkkodagas dahje bussain, johtalusdieđuiguin juohke dáhpáhussii','cal>crowd':'Juohká gallededdjiid eanet lávddiide ja gávpotosiide, iige dušše moatti seamma báikái','cal>peak':'Dáhpáhusat mat ovddiduvvojit bargoáigodagain ja áigodaga olggobealde juhket gallededdjiid áiggi badjel','cal>biz':'Galledeaddjit geavahit ruđaid báikkálaš lávddiin, borramušmárkanin ja kaféain',
+'cal>qol':'Ássit dovdet ahte sii oidnojit ja ožžot ovtta báikki gos gávdnat mii dáhpáhuvvá gávpogis','cal>vt':'Gievrrat ovttasbargofierpmádat ja eanet báikkálaš legitimitehta Visit Tromsø:i','cal>kom':'Čuovvu gieldda ávžžuhusaid galledanbearráigeahču, biilageavaheami, ovttasbarggu ja gallededdjiid juohkima birra'};
+TD.se.L={R1:['R1 Postakoartariekkis (nannejeaddji)','Luondduguovddáš márkanfievrridan buktá eanet gallededdjiid, ja sin geavaheapmi nanne ovttasbargiid ja Visit Tromsø, mii márkanfievrrida seamma gova fas. Mihkkege dán riekkis ii njoazit šaddama.'],
+B1:['B1 Geasuhus gollá (dássejeaddji)','Eanet galledeaddjit mearkkašit eanet mátkkiid seamma báikkiide, ja eanet girdit ja cruise-fatnasat mearkkašit eanet luoitimiid. Goappašagat gollet luonddu man dihte olbmot bohte. Dat váikkuha njoazit, nu ahte vahágat oidnojit guhká maŋŋil šaddama.'],
+R2:['R2 Ássit masset saji (nannejeaddji ráidu)','Allagasat dahket stuimmi gávpogis, noađuhit geainnuid, parkerema, bussaid ja buohcciviesu, váldet ássodagaid ja kulturbáikkiid, ja heikkodit ássiid gullevašvuođa. Ássit de oassálastet unnit gávpoga kultureallimii, mii heikkoda gullevašvuođa vel eambbo.']};
+
+Object.assign(UI.en,{fix:'✎ Suggest a correction',fixT:'Opens a form on GitHub where you can report a wrong text or translation (needs a free GitHub account)',fixB:'Language: {l}\nView: {v}\n\nWhat is wrong:\n\n\nSuggested correction:\n'});
+Object.assign(UI.nb,{fix:'✎ Foreslå en rettelse',fixT:'Åpner et skjema på GitHub der du kan melde feil i tekst eller oversettelse (krever en gratis GitHub-konto)',fixB:'Språk: {l}\nVisning: {v}\n\nHva er feil:\n\n\nForslag til rettelse:\n'});
+Object.assign(UI.se,{fix:'✎ Evttot divvuma',fixT:'Rahpá GitHub-skovi gos sáhtát dieđihit boasttuvuođaid teavsttas dahje jorgalusas (dárbbaša nuvttá GitHub-kontu)',fixB:'Giella: {l}\nOaidnu: {v}\n\nMii lea boastut:\n\n\nEvttohus divvumii:\n'});
+
+let LG='en';try{LG=localStorage.getItem('tsm-lang')||'en'}catch(e){}if(!UI[LG])LG='en';
+const FB={se:['se','nb','en'],nb:['nb','en'],en:['en']};
+const tr=(k,o)=>{let v;for(const l of FB[LG]){const x=UI[l][k];if(x!=null&&x!==''){v=x;break}}if(v==null)v=UI.en[k]??k;o=o||{};return v.replace(/\{(\w+|[+-])\}/g,(m,x)=>x==='+'?'<b style="color:var(--plus)">+</b>':x==='-'?'<b style="color:var(--minus)">−</b>':(o[x]??m))};
+N.forEach(n=>{n.E0=[n.l,n.d,n.det]});E.forEach(e=>{e.y0=e[3]});for(const k in L)L[k].E0=[L[k].t,L[k].d];
+const td=(kind,key,i)=>{for(const l of FB[LG]){if(l==='en')break;const r=TD[l]&&TD[l][kind]&&TD[l][kind][key];const v=kind==='e'?r:(r?r[i]:null);if(v!=null)return v}return null};
+function langData(){N.forEach(n=>{n.l=td('n',n.id,0)??n.E0[0];n.d=td('n',n.id,1)??n.E0[1];n.det=td('n',n.id,2)??n.E0[2];const lines=n.l.split('\n');n.lines=lines;const w=Math.max(...lines.map(t=>t.length));n.w=Math.round(w*(n.a?11.2:9.8)+(n.a?40:30));n.h=lines.length*(n.a?23:21)+(n.a?26:18)});
+E.forEach(e=>{e[3]=td('e',e[0]+'>'+e[1])??e.y0});for(const k in L){L[k].t=td('L',k,0)??L[k].E0[0];L[k].d=td('L',k,1)??L[k].E0[1]}for(const k in G)G[k]=tr('g_'+k)}
+langData();
 const svg=document.getElementById('map');
 // edge geometry
 function clip(n,px,py){const dx=px-n.x,dy=py-n.y;const hw=n.w/2+4,hh=n.h/2+4;const s=Math.min(hw/Math.abs(dx||1e-6),hh/Math.abs(dy||1e-6));return[n.x+dx*s,n.y+dy*s]}
+let edgeEls=[],nodeEls=[],rg=null,bgl=null,SX=1,SY=1;
+N.forEach(n=>{n.x0=n.x;n.y0=n.y});
+function build(){N.forEach(n=>{n.x=800+(n.x0-800)*SX;n.y=530+(n.y0-530)*SY});const BX=800-840*SX,BY=530+555*SY;
 let es='',ns='';
 E.forEach((e,i)=>{const a=byId[e[0]],b=byId[e[1]];const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const dx=b.x-a.x,dy=b.y-a.y;const len=Math.hypot(dx,dy);const k=0.14;const cx=mx-dy*k,cy=my+dx*k;
 const[sx,sy]=clip(a,cx,cy);const[tx,ty]=clip(b,cx,cy);const qx=.25*sx+.5*cx+.25*tx,qy=.25*sy+.5*cy+.25*ty;
@@ -305,13 +514,16 @@ const txt=n.lines.map((t,j)=>`<text x="${n.x}" y="${y0+j*lh}" ${n.a?'':`style="f
 const dw=Math.round(Math.max(...n.det.map(t=>t.length))*7.2+26),dh=n.det.length*18+14;let dx0=n.x-dw/2,dy0=n.y+n.h/2+6;if(n.dp==='r'){dx0=n.x+n.w/2+6;dy0=n.y-dh/2}else if(n.dp==='l'){dx0=n.x-n.w/2-6-dw;dy0=n.y-dh/2}else if(n.dp==='t'){dy0=n.y-n.h/2-6-dh}
 const det=`<g class="det"><rect x="${dx0}" y="${dy0}" width="${dw}" height="${dh}" rx="10"/>${n.det.map((t,j)=>`<text x="${dx0+dw/2}" y="${dy0+16+j*18}">${esc(t)}</text>`).join('')}</g>`;
 ns+=`<g class="node${n.a?' actor':''}${n.act?' act':''}" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.l.replace('\n',' '))}"><rect x="${n.x-n.w/2}" y="${n.y-n.h/2}" width="${n.w}" height="${n.h}" rx="${n.a?12:9}" fill="${n.a?col:'var(--bg)'}" stroke="${col}"/>${txt}<g class="dets" style="display:none">${det}</g></g>`});
-svg.innerHTML=`<defs><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--plus)"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--minus)"/></marker></defs><g class="act"><rect class="bandr" x="-40" y="1085" width="1680" height="250" rx="18"/><text class="bandt" x="-12" y="1123">Proposed action</text></g><g id="eg">${es}</g><g id="rg"></g><g id="ng">${ns}</g><g id="bg"></g>`;
-const edgeEls=[...svg.querySelectorAll('.edge')],nodeEls=[...svg.querySelectorAll('.node')];
+svg.innerHTML=`<defs><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--plus)"/></marker><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--minus)"/></marker></defs><g class="act"><rect class="bandr" x="${BX}" y="${BY}" width="${1680*SX}" height="${250+90*(SY-1)}" rx="18"/><text class="bandt" x="${BX+28}" y="${BY+38}">${esc(G.act)}</text></g><g id="eg">${es}</g><g id="rg"></g><g id="ng">${ns}</g><g id="bg"></g>`;
+edgeEls=[...svg.querySelectorAll('.edge')];nodeEls=[...svg.querySelectorAll('.node')];rg=svg.querySelector('#rg');bgl=svg.querySelector('#bg');
+svg.setAttribute('viewBox',`${800-960*SX} ${530-640*SY} ${1920*SX} ${(AL?1530:1240)*SY}`);svg.style.maxHeight=document.getElementById('mapbox').classList.contains('sized')?'':`calc(86vh * ${(AL?1530:1240)/1240})`;
+if(document.getElementById('bDet').getAttribute('aria-pressed')==='true')svg.querySelectorAll('.dets').forEach(d=>d.style.display='')}
+build();
 const side=document.getElementById('side');
-const linkLi=(e,dir)=>{const o=byId[dir==='out'?e[1]:e[0]];return `<li data-go="${o.id}"><span class="sg ${e[2]>0?'p':'m'}">${e[2]>0?'+':'−'}</span><span>${dir==='out'?'→ ':'← '}<b>${esc(o.l.replace('\n',' ').replace('- ',''))}</b> ${e[4]==='new'?'<span class="newmark">added</span>':''}<span class="why">${esc(e[3])} · ${WN[e.w]}${e[5]?' · changes '+e[5]:''}</span></span></li>`};
-function intro(){side.innerHTML=`<h2>How to read this map</h2><div class="tag">${N.filter(n=>n.a&&!n.act).length} actors, ${N.filter(n=>!n.a).length} pressures and conditions, ${E.filter(e=>!e.act).length} connections</div><p>Each arrow is a cause and effect. A <b style="color:var(--plus)">+</b> means more of one leads to more of the other; a <b style="color:var(--minus)">−</b> means more leads to less.</p><p>Turn on <b>Event calendar action</b> to add the proposed action and see how it ripples through the system.</p><p>Click a block to see what drives it and what it affects. Turn on <b>Detail notes</b> to see what each block contains, or a <b>loop</b> to follow a feedback cycle. Turn on <b>Ripple effects</b> and click a block to trace its indirect effects several steps out.</p><p>Solid arrows are direct effects; dotted lines (in Ripple effects) are indirect ones. Blue lines are + effects and red lines are − effects. <b>Link strength</b> draws strong links thicker; the strengths are first estimates for the team to check.</p>`}
+const linkLi=(e,dir)=>{const o=byId[dir==='out'?e[1]:e[0]];return `<li data-go="${o.id}"><span class="sg ${e[2]>0?'p':'m'}">${e[2]>0?'+':'−'}</span><span>${dir==='out'?'→ ':'← '}<b>${esc(o.l.replace('\n',' ').replace('- ',''))}</b> ${e[4]==='new'?'<span class="newmark">'+tr('added')+'</span>':''}<span class="why">${esc(e[3])} · ${tr('w'+e.w)}${e[5]?' · '+tr('changes')+' '+tr(e[5]):''}</span></span></li>`};
+function intro(){side.innerHTML=`<h2>${tr('i_h')}</h2><div class="tag">${tr('i_tag',{a:N.filter(n=>n.a&&!n.act).length,f:N.filter(n=>!n.a).length,c:E.filter(e=>!e.act).length})}</div>${tr('note')?`<p class="why">${tr('note')}</p>`:''}<p>${tr('i_p1')}</p><p>${tr('i_p2')}</p><p>${tr('i_p3')}</p><p>${tr('i_p4')}</p>`}
 function clearHi(){edgeEls.forEach(g=>g.classList.remove('hi','dim','loop'));nodeEls.forEach(g=>{g.classList.remove('sel','dim');g.style.opacity=''});rg.innerHTML='';bgl.innerHTML=''}
-const rg=svg.querySelector('#rg'),bgl=svg.querySelector('#bg');const bRip=document.getElementById('bRip'),dep=document.getElementById('depth');
+const bRip=document.getElementById('bRip'),dep=document.getElementById('depth');
 const nm=id=>byId[id].l.replace('\n',' ').replace('- ','');
 const sgn=v=>v>0?'+':'−';
 function ripple(id){const max=+dep.value;const dist={[id]:0},par={};let fr=[id];
@@ -327,23 +539,23 @@ if(d>1){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,k=-0.22,cx=mx-
 r+=`<g class="rip s${d} ${net>0?'pos':'neg'}"><path d="M${sx.toFixed(1)},${sy.toFixed(1)} Q${cx.toFixed(1)},${cy.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}"/><circle cx="${qx.toFixed(1)}" cy="${qy.toFixed(1)}" r="12"/><text x="${qx.toFixed(1)}" y="${qy.toFixed(1)}">${sgn(net)}</text></g>`}
 bd+=`<g class="badge"><circle cx="${bx}" cy="${by}" r="13"/><text x="${bx}" y="${by}">${d}</text></g>`}
 rg.innerHTML=r;bgl.innerHTML=bd;
-let h=`<h2>Ripples from ${esc(nm(id))}</h2><div class="tag">${Object.keys(paths).length} blocks reached within ${max} steps</div><p>Dotted lines are indirect effects, blue for + and red for −. The sign is the overall effect along the chain: <b style="color:var(--plus)">+</b> means more ${esc(nm(id))} leads to more of it, <b style="color:var(--minus)">−</b> to less. Numbers on the blocks count the steps. Solid arrows are direct effects; dotted lines are indirect.</p>`;
-if(byId[id].act){const de=E.filter(e=>e[0]===id&&e[5]);const c=t=>de.filter(e=>e[5]===t).length;h+=`<h3>Theory of change</h3><p>Direct effects that change <b>views</b>: ${c('views')}, <b>practices</b>: ${c('practices')}, <b>structures</b>: ${c('structures')}. Most of the change starts with how Tromsø is seen and what people choose to do; the structural effects come through Visit Tromsø and the kommune.</p>`}
+let h=`<h2>${tr('r_h',{n:esc(nm(id))})}</h2><div class="tag">${tr('r_tag',{k:Object.keys(paths).length,m:max})}</div><p>${tr('r_p',{n:esc(nm(id))})}</p>`;
+if(byId[id].act){const de=E.filter(e=>e[0]===id&&e[5]);const c=t=>de.filter(e=>e[5]===t).length;h+=`<h3>${tr('toc_h')}</h3><p>${tr('toc_p',{v:c('views'),p:c('practices'),s:c('structures')})}</p>`}
 for(let d=1;d<=max;d++){const ts=Object.keys(paths).filter(t=>dist[t]===d);if(!ts.length)continue;
-h+=`<h3>${d===1?'Step 1, direct':'Step '+d+', indirect'}</h3><ul class="lk">${ts.map(t=>{const ch=paths[t],net=ch.reduce((m,e)=>m*e[2],1);return `<li data-go="${t}"><span class="sg ${net>0?'p':'m'}">${sgn(net)}</span><span><b>${esc(nm(t))}</b><span class="why">${d===1?esc(ch[0][3]):'via '+ch.slice(0,-1).map(e=>esc(nm(e[1]))).join(' → ')}</span></span></li>`}).join('')}</ul>`}
+h+=`<h3>${d===1?tr('st1'):tr('stn',{d})}</h3><ul class="lk">${ts.map(t=>{const ch=paths[t],net=ch.reduce((m,e)=>m*e[2],1);return `<li data-go="${t}"><span class="sg ${net>0?'p':'m'}">${sgn(net)}</span><span><b>${esc(nm(t))}</b><span class="why">${d===1?esc(ch[0][3]):tr('via')+' '+ch.slice(0,-1).map(e=>esc(nm(e[1]))).join(' → ')}</span></span></li>`}).join('')}</ul>`}
 side.innerHTML=h}
 let cur=null,curLoop=null;
-function select(id){curLoop=null;setLoopBtns();cur=id;clearHi();if(!id){intro();return}
+function select(id){stopAnim();curLoop=null;setLoopBtns();cur=id;clearHi();if(!id){intro();return}
 if(bRip.getAttribute('aria-pressed')==='true'){ripple(id);return}
 const n=byId[id];const on=new Set([id]);
 edgeEls.forEach((g,i)=>{const e=E[i];if((e[0]===id||e[1]===id)&&live(e)){g.classList.add('hi');on.add(e[0]);on.add(e[1])}else g.classList.add('dim')});
 nodeEls.forEach(g=>{if(!on.has(g.dataset.id))g.classList.add('dim');if(g.dataset.id===id)g.classList.add('sel')});
 const out=E.filter(e=>e[0]===id&&live(e)),inn=E.filter(e=>e[1]===id&&live(e));
-side.innerHTML=`<h2>${esc(n.l.replace('\n',' ').replace('- ',''))}</h2><div class="tag">${n.act?'Proposed action':(n.a?'Actor':'Pressure or condition')+' · '+G[n.g]}</div><p>${esc(n.d)}</p><h3>Includes</h3><ul>${n.det.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${inn.length?`<h3>Driven by</h3><ul class="lk">${inn.map(e=>linkLi(e,'in')).join('')}</ul>`:''}${out.length?`<h3>Affects</h3><ul class="lk">${out.map(e=>linkLi(e,'out')).join('')}</ul>`:''}<h3>Found on</h3><div class="src">${n.s.split('').map(c=>SRC[c]).join(', ')}</div>`}
-function showLoop(k){cur=null;clearHi();if(curLoop===k){curLoop=null;setLoopBtns();intro();return}curLoop=k;setLoopBtns();const lp=L[k];const on=new Set();
+side.innerHTML=`<h2>${esc(n.l.replace('\n',' ').replace('- ',''))}</h2><div class="tag">${n.act?esc(G.act):(n.a?tr('actor'):tr('factor'))+' · '+esc(G[n.g])}</div><p>${esc(n.d)}</p><h3>${tr('incl')}</h3><ul>${n.det.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${inn.length?`<h3>${tr('driven')}</h3><ul class="lk">${inn.map(e=>linkLi(e,'in')).join('')}</ul>`:''}${out.length?`<h3>${tr('affects')}</h3><ul class="lk">${out.map(e=>linkLi(e,'out')).join('')}</ul>`:''}<h3>${tr('found')}</h3><div class="src">${n.s.split('').map(c=>tr('src'+c)).join(', ')}</div>`}
+function showLoop(k){stopAnim();cur=null;clearHi();if(curLoop===k){curLoop=null;setLoopBtns();intro();return}curLoop=k;setLoopBtns();const lp=L[k];const on=new Set();
 edgeEls.forEach((g,i)=>{const e=E[i];if(lp.e.some(p=>p[0]===e[0]&&p[1]===e[1])){g.classList.add('loop');on.add(e[0]);on.add(e[1])}else g.classList.add('dim')});
 nodeEls.forEach(g=>{if(!on.has(g.dataset.id))g.classList.add('dim')});
-side.innerHTML=`<h2>${esc(lp.t)}</h2><p>${esc(lp.d)}</p><h3>Steps</h3><ul>${lp.e.map(p=>{const e=E.find(x=>x[0]===p[0]&&x[1]===p[1]);return `<li>${esc(byId[p[0]].l.replace('\n',' ').replace('- ',''))} <b style="color:var(${e[2]>0?'--plus':'--minus'})">${e[2]>0?'+':'−'}</b> ${esc(byId[p[1]].l.replace('\n',' ').replace('- ',''))}</li>`}).join('')}</ul>`}
+side.innerHTML=`<h2>${esc(lp.t)}</h2><p>${esc(lp.d)}</p><h3>${tr('lsteps')}</h3><ul>${lp.e.map(p=>{const e=E.find(x=>x[0]===p[0]&&x[1]===p[1]);return `<li>${esc(byId[p[0]].l.replace('\n',' ').replace('- ',''))} <b style="color:var(${e[2]>0?'--plus':'--minus'})">${e[2]>0?'+':'−'}</b> ${esc(byId[p[1]].l.replace('\n',' ').replace('- ',''))}</li>`}).join('')}</ul>`}
 function setLoopBtns(){document.querySelectorAll('[data-loop]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.loop===curLoop))}
 svg.addEventListener('click',ev=>{const g=ev.target.closest('.node');select(g?(g.dataset.id===cur?null:g.dataset.id):null)});
 svg.addEventListener('keydown',ev=>{const g=ev.target.closest('.node');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();select(g.dataset.id)}});
@@ -352,13 +564,17 @@ document.querySelectorAll('[data-loop]').forEach(b=>b.addEventListener('click',(
 bRip.addEventListener('click',()=>{const on=bRip.getAttribute('aria-pressed')!=='true';bRip.setAttribute('aria-pressed',on);select(cur||(on?'illegal':null))});
 const bWt=document.getElementById('bWt');bWt.addEventListener('click',()=>{const on=bWt.getAttribute('aria-pressed')!=='true';bWt.setAttribute('aria-pressed',on);svg.classList.toggle('wt',on)});
 dep.addEventListener('change',()=>{if(cur)select(cur)});
-const bar=document.getElementById('bar'),bMin=document.getElementById('bMin');const setMin=m=>{bar.classList.toggle('min',m);bMin.setAttribute('aria-expanded',!m);bMin.textContent=m?'▼':'▲';bMin.setAttribute('aria-label',m?'Show controls':'Hide controls')};let m0=matchMedia('(max-width:600px)').matches;try{const v=localStorage.getItem('tsm-min');if(v!==null)m0=v==='1'}catch(e){}setMin(m0);bMin.addEventListener('click',()=>{const m=!bar.classList.contains('min');setMin(m);try{localStorage.setItem('tsm-min',m?'1':'0')}catch(e){}});
-const root=document.documentElement,bTh=document.getElementById('bTh');const isDark=()=>root.dataset.mode?root.dataset.mode==='dark':(root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches);const setTh=()=>{bTh.textContent=isDark()?'Light mode':'Dark mode'};try{const t=localStorage.getItem('tsm-theme');if(t)root.dataset.mode=t}catch(e){}setTh();bTh.addEventListener('click',()=>{const t=isDark()?'light':'dark';root.dataset.mode=t;try{localStorage.setItem('tsm-theme',t)}catch(e){}setTh()});new MutationObserver(setTh).observe(root,{attributes:true,attributeFilter:['data-theme']});
+const bar=document.getElementById('bar'),bMin=document.getElementById('bMin');const setMin=m=>{bar.classList.toggle('min',m);bMin.setAttribute('aria-expanded',!m);bMin.textContent=m?'▼':'▲';bMin.setAttribute('aria-label',m?tr('showc'):tr('hide'))};let m0=matchMedia('(max-width:600px)').matches;try{const v=localStorage.getItem('tsm-min');if(v!==null)m0=v==='1'}catch(e){}setMin(m0);bMin.addEventListener('click',()=>{const m=!bar.classList.contains('min');setMin(m);try{localStorage.setItem('tsm-min',m?'1':'0')}catch(e){}});
+const root=document.documentElement,bTh=document.getElementById('bTh');const isDark=()=>root.dataset.mode?root.dataset.mode==='dark':(root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches);const setTh=()=>{bTh.textContent=isDark()?tr('light'):tr('dark')};try{const t=localStorage.getItem('tsm-theme');if(t)root.dataset.mode=t}catch(e){}setTh();bTh.addEventListener('click',()=>{const t=isDark()?'light':'dark';root.dataset.mode=t;try{localStorage.setItem('tsm-theme',t)}catch(e){}setTh()});new MutationObserver(setTh).observe(root,{attributes:true,attributeFilter:['data-theme']});
 document.getElementById('bClr').addEventListener('click',()=>select(null));
 const bDet=document.getElementById('bDet');bDet.addEventListener('click',()=>{const on=bDet.getAttribute('aria-pressed')!=='true';bDet.setAttribute('aria-pressed',on);svg.querySelectorAll('.dets').forEach(d=>d.style.display=on?'':'none')});
-const bAct=document.getElementById('bAct');bAct.addEventListener('click',()=>{AL=bAct.getAttribute('aria-pressed')!=='true';bAct.setAttribute('aria-pressed',AL);svg.classList.toggle('al',AL);svg.setAttribute('viewBox',AL?'-160 -110 1920 1530':'-160 -110 1920 1240');if(AL){bRip.setAttribute('aria-pressed','true');dep.value='2';select('cal')}else select(cur&&byId[cur].act?null:cur)});
-document.querySelector('#tbl2 tbody').innerHTML=E.filter(e=>e.act).map(e=>`<tr><td>${esc(nm(e[0]))}</td><td><span class="sg ${e[2]>0?'p':'m'}" style="display:inline-block">${sgn(e[2])}</span></td><td>${esc(nm(e[1]))}</td><td>${esc(e[3])}</td><td>${e[5]}</td></tr>`).join('');
-document.querySelector('#tbl tbody').innerHTML=E.filter(e=>!e.act).map(e=>`<tr><td>${esc(byId[e[0]].l.replace('\n',' ').replace('- ',''))}</td><td><span class="sg ${e[2]>0?'p':'m'}" style="display:inline-block">${e[2]>0?'+':'−'}</span></td><td>${esc(byId[e[1]].l.replace('\n',' ').replace('- ',''))}</td><td>${esc(e[3])}</td><td>${WN[e.w]}</td><td>${e[4]==='new'?'<span class="newmark">added</span>':esc(srcTxt(e[4]))}</td></tr>`).join('');
+const bAct=document.getElementById('bAct');bAct.addEventListener('click',()=>{AL=bAct.getAttribute('aria-pressed')!=='true';bAct.setAttribute('aria-pressed',AL);stopAnim();svg.classList.toggle('al',AL);fitSc();build();if(AL){bRip.setAttribute('aria-pressed','true');dep.value='2';select('cal')}else select(cur&&byId[cur].act?null:cur)});
+function renderTables(){const sg=e=>`<span class="sg ${e[2]>0?'p':'m'}" style="display:inline-block">${sgn(e[2])}</span>`,hd=ks=>'<tr>'+ks.map(k=>`<th>${tr('th_'+k)}</th>`).join('')+'</tr>';
+document.querySelector('#tbl2 thead').innerHTML=hd(['from','eff','to','why','chg']);document.querySelector('#tbl thead').innerHTML=hd(['from','eff','to','why','str']);
+document.querySelectorAll('.stack td[data-l]').forEach(c=>c.removeAttribute('data-l'));
+document.querySelector('#tbl2 tbody').innerHTML=E.filter(e=>e.act).map(e=>`<tr><td>${esc(nm(e[0]))}</td><td>${sg(e)}</td><td>${esc(nm(e[1]))}</td><td>${esc(e[3])}</td><td>${tr(e[5])}</td></tr>`).join('');
+document.querySelector('#tbl tbody').innerHTML=E.filter(e=>!e.act).map(e=>`<tr><td>${esc(nm(e[0]))}</td><td>${sg(e)}</td><td>${esc(nm(e[1]))}</td><td>${esc(e[3])}</td><td>${tr('w'+e.w)}</td></tr>`).join('')}
+renderTables();
 
 const PUB='https://claude.ai/artifact/D75BKbBV4DDGrbCQcq7hxZ';
 let dl=null;try{window.claude?.use?.('downloads')?.then(d=>{dl=d}).catch(()=>{})}catch(e){}
@@ -377,8 +593,8 @@ c.setAttribute('xmlns',ns);c.setAttribute('width',vb.width);c.setAttribute('heig
 const r=document.createElementNS(ns,'rect');r.setAttribute('x',vb.x);r.setAttribute('y',vb.y);r.setAttribute('width',vb.width);r.setAttribute('height',vb.height);r.setAttribute('fill',bg);c.insertBefore(r,c.firstChild);
 const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(c));await img.decode();
 const k=2,top=110,cv=document.createElement('canvas');cv.width=vb.width*k;cv.height=(vb.height+top)*k;const g=cv.getContext('2d');g.scale(k,k);g.fillStyle=bg;g.fillRect(0,0,vb.width,vb.height+top);
-g.fillStyle=ink;g.font='700 40px "Inter Tight", Inter, sans-serif';g.fillText('Tourism in Tromsø as a system',48,62);
-const h=side.querySelector('h2');g.font='500 22px Inter, sans-serif';g.globalAlpha=.7;g.fillText((h?h.textContent:'')+(AL?' · with event calendar action':''),48,96);g.globalAlpha=1;
+g.fillStyle=ink;g.font='700 40px "Inter Tight", Inter, sans-serif';g.fillText(tr('title'),48,62);
+const h=side.querySelector('h2');g.font='500 22px Inter, sans-serif';g.globalAlpha=.7;g.fillText((h?h.textContent:'')+(AL?tr('withAct'):''),48,96);g.globalAlpha=1;
 g.drawImage(img,0,top,vb.width,vb.height);return cv}
 const pngBlob=cv=>new Promise(res=>cv.toBlob(res,'image/png'));
 function loadJsPDF(){return new Promise((res,rej)=>{if(window.jspdf)return res(window.jspdf);const t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';t.onload=()=>window.jspdf?res(window.jspdf):rej();t.onerror=rej;document.head.append(t)})}
@@ -386,11 +602,57 @@ const X={
 png:async()=>saveFile('tromso-system-map.png',await pngBlob(await mapCanvas())),
 pdf:async()=>{let lib;try{lib=await loadJsPDF()}catch(e){try{window.print();return 'Choose "Save as PDF" in the print window.'}catch(e2){return 'PDF needs an internet connection the first time.'}}
 const cv=await mapCanvas(),w=cv.width/2,h=cv.height/2,doc=new lib.jsPDF({orientation:w>h?'landscape':'portrait',unit:'pt',format:[w,h]});doc.addImage(cv.toDataURL('image/png'),'PNG',0,0,w,h);return saveFile('tromso-system-map.pdf',doc.output('blob'))},
-html:async()=>{let t='';try{const r=await fetch(location.href,{cache:'no-store'});if(r.ok)t=await r.text()}catch(e){}if(!/^\s*<!DOCTYPE html>/i.test(t))t='<!DOCTYPE html>\n'+document.documentElement.outerHTML;return saveFile('tromso-system-map.html',t)},
+html:async()=>{let t='';try{const r=await fetch(location.href,{cache:'no-store'});if(r.ok)t=await r.text()}catch(e){}if(!/^\s*<!DOCTYPE html>/i.test(t))t='<!DOCTYPE html>\n'+document.documentElement.outerHTML;return saveFile('tromso-system-map-v2.html',t)},
 csv:async()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const rows=[['From','Effect','To','Why','Strength','Source','Layer','Changes']].concat(E.map(e=>[nm(e[0]),e[2]>0?'+':'-',nm(e[1]),e[3],WN[e.w],e[4]==='new'?'added':e[4],e.act?'Event calendar action':'Base map',e[5]||'']));return saveFile('tromso-system-map-connections.csv','﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'))},
 link:async()=>{const u=location.protocol==='https:'&&!/claude/.test(location.hostname)?location.href.split('#')[0]:PUB;try{await navigator.clipboard.writeText(u);return 'Link copied: '+u}catch(e){return 'Copy this link: '+u}}
 };
 xm.addEventListener('click',async ev=>{const b=ev.target.closest('[data-x]');if(!b)return;say('Working…');try{say(await X[b.dataset.x]())}catch(e){say('Export failed. Try again, or use the HTML file in a browser.')}});
+
+var anim=null;
+const bPlay=document.getElementById('bPlay');
+function stopAnim(){if(!anim)return;anim.t.forEach(clearTimeout);anim=null;svg.classList.remove('anim');
+edgeEls.forEach(g=>{g.classList.remove('grow','past','now');const p=g.querySelector('path');p.style.strokeDasharray='';p.style.strokeDashoffset='';p.style.transition='';if(g.dataset.mk)p.setAttribute('marker-end',g.dataset.mk)});
+nodeEls.forEach(g=>g.classList.remove('past','now'));bgl.innerHTML='';bPlay.textContent=tr('play');bPlay.setAttribute('aria-pressed','false')}
+function animStages(){const max=Math.max(3,+dep.value),S=[{d:0,e:E.filter(e=>e[1]==='cal'),n:['vt','cult','cal']}],seen=new Set(['cal']);let fr=['cal'];
+for(let d=1;d<=max;d++){const es=[],nx=[];for(const u of fr)for(const e of E)if(e[0]===u&&live(e)&&!seen.has(e[1])){seen.add(e[1]);es.push(e);nx.push(e[1])}if(!es.length)break;S.push({d,e:es,n:nx});fr=nx}return S}
+function animSide(S,k){let h=`<h2>${tr('a_h')}</h2><div class="tag">${k===0?tr('a_start'):tr('a_of',{k,n:S.length-1})}</div><p>${tr('a_p')}</p>`;
+S.slice(0,k+1).map((st,i)=>[st,i]).reverse().forEach(([st,i])=>{const t=st.d===0?tr('a_s0'):st.d===1?tr('a_s1'):tr('a_sn',{d:st.d});
+h+=`<div class="pl${i<k?' old':''}"><h3>${t} <span class="cnt">(${st.e.length})</span></h3><ul class="lk">${st.e.map(e=>`<li data-go="${e[st.d===0?0:1]}"><span class="sg ${e[2]>0?'p':'m'}">${sgn(e[2])}</span><span><b>${esc(nm(e[0]))} → ${esc(nm(e[1]))}</b><span class="why">${esc(e[3])}</span></span></li>`).join('')}</ul></div>`});
+side.innerHTML=h}
+function animStep(S,k){if(!anim)return;anim.st=k;const st=S[k];
+edgeEls.forEach(g=>{if(g.classList.contains('now')){g.classList.remove('now','grow');g.classList.add('past')}});
+nodeEls.forEach(g=>{if(g.classList.contains('now')){g.classList.remove('now');g.classList.add('past')}});
+const ids=new Set(st.n);nodeEls.forEach(g=>{if(ids.has(g.dataset.id)){g.classList.remove('past');g.classList.add('now')}});
+st.e.forEach(e=>{const g=edgeEls[E.indexOf(e)];if(!g)return;const p=g.querySelector('path');g.classList.remove('past');g.classList.add('now','grow');
+if(!g.dataset.mk)g.dataset.mk=p.getAttribute('marker-end')||'';p.removeAttribute('marker-end');const L=p.getTotalLength();
+p.style.transition='none';p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.getBoundingClientRect();p.style.transition='stroke-dashoffset 1.3s ease-in-out';p.style.strokeDashoffset='0';
+anim.t.push(setTimeout(()=>{p.setAttribute('marker-end',g.dataset.mk);g.classList.remove('grow');p.style.strokeDasharray='';p.style.strokeDashoffset='';p.style.transition=''},1350))});
+if(st.d>0){let bd='';st.n.forEach(id=>{const b=byId[id],bx=b.x+b.w/2-2,by=b.y-b.h/2-2;bd+=`<g class="badge"><circle cx="${bx}" cy="${by}" r="13"/><text x="${bx}" y="${by}">${st.d}</text></g>`});bgl.insertAdjacentHTML('beforeend',bd)}
+animSide(S,k);
+if(k+1<S.length)anim.t.push(setTimeout(()=>animStep(S,k+1),3200));else anim.t.push(setTimeout(()=>{if(anim){anim.st=-1;bPlay.textContent=tr('replay');bPlay.setAttribute('aria-pressed','false')}},1400))}
+function playAnim(from){if(!AL)bAct.click();cur=null;curLoop=null;setLoopBtns();clearHi();anim={t:[],st:0};svg.classList.add('anim');bPlay.textContent=tr('stop');bPlay.setAttribute('aria-pressed','true');
+const S=animStages();from=Math.min(from||0,S.length-1);for(let k=0;k<from;k++){anim.st=k;S[k].e.forEach(e=>{const g=edgeEls[E.indexOf(e)];g&&g.classList.add('past')});S[k].n.forEach(id=>{const g=nodeEls.find(x=>x.dataset.id===id);g&&g.classList.add('past')})}animStep(S,from)}
+bPlay.addEventListener('click',()=>{if(anim&&anim.st>=0){stopAnim();select(null)}else{stopAnim();playAnim(0)}});
+const mb=document.getElementById('mapbox'),grip=document.getElementById('grip');let g0=null,rq=0;
+function rebuild(){const pa=anim&&anim.st;stopAnim();build();if(pa!=null&&pa>=0){playAnim(pa);return}if(curLoop){const k=curLoop;curLoop=null;showLoop(k)}else select(cur)}
+function lay(w,h){const m=document.querySelector('main'),sd=document.getElementById('side');if(w==null||!matchMedia('(min-width:1001px)').matches){m.style.gridTemplateColumns='';sd.style.maxHeight='';sd.style.overflowY='';return}m.style.gridTemplateColumns=`minmax(0,${w+1}px) minmax(300px,1fr)`;sd.style.maxHeight=h+'px';sd.style.overflowY='auto'}
+function setBox(w,h){w=Math.max(360,Math.min(6000,w));h=Math.max(260,Math.min(6000,h));mb.classList.add('sized');mb.style.width=w+'px';mb.style.height=h+'px';svg.style.maxHeight='';lay(w,h);
+const a=w/h,a0=1920/(AL?1530:1240),nx=Math.min(2.5,Math.max(1,a/a0)),ny=Math.min(3,Math.max(1,a0/a));
+if(Math.abs(nx-SX)>.02||Math.abs(ny-SY)>.02){SX=nx;SY=ny;if(!rq)rq=requestAnimationFrame(()=>{rq=0;rebuild()})}}
+function fitSc(){if(!mb.classList.contains('sized'))return;const r=mb.getBoundingClientRect(),a=r.width/r.height,a0=1920/(AL?1530:1240);SX=Math.min(2.5,Math.max(1,a/a0));SY=Math.min(3,Math.max(1,a0/a))}
+function resetBox(){mb.classList.remove('sized');mb.style.width='';mb.style.height='';lay();SX=1;SY=1;rebuild()}
+grip.addEventListener('pointerdown',e=>{e.preventDefault();grip.setPointerCapture(e.pointerId);const r=mb.getBoundingClientRect();g0={x:e.clientX,y:e.clientY,w:r.width,h:r.height}});
+grip.addEventListener('pointermove',e=>{if(g0)setBox(g0.w+e.clientX-g0.x,g0.h+e.clientY-g0.y)});
+const gEnd=()=>{g0=null};grip.addEventListener('pointerup',gEnd);grip.addEventListener('pointercancel',gEnd);
+grip.addEventListener('dblclick',resetBox);
+grip.addEventListener('keydown',e=>{const r=mb.getBoundingClientRect(),d={ArrowRight:[60,0],ArrowLeft:[-60,0],ArrowDown:[0,60],ArrowUp:[0,-60]}[e.key];if(d){e.preventDefault();setBox(r.width+d[0],r.height+d[1])}else if(e.key==='Enter')resetBox()});
+function applyStatic(){document.querySelectorAll('[data-t]').forEach(el=>{el.innerHTML=tr(el.dataset.t)});document.documentElement.lang=LG==='nb'?'nb':LG;document.getElementById('langs').setAttribute('aria-label',tr('lang'));
+document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LG));bPlay.title=tr('playT');document.getElementById('bFix').title=tr('fixT');if(!anim)bPlay.textContent=tr('play');setTh();setMin(bar.classList.contains('min'))}
+function setLang(l){if(!UI[l]||l===LG)return;LG=l;try{localStorage.setItem('tsm-lang',l)}catch(e){}langData();applyStatic();renderTables();rebuild()}
+const bFix=document.getElementById('bFix');bFix.addEventListener('click',()=>{const h=side.querySelector('h2'),v=(h?h.textContent:'')+(cur?' ('+cur+')':''),ln={en:'English',nb:'Norsk',se:'Davvisámegiella'}[LG];
+const u='https://github.com/lindlmam/tromso-system-map/issues/new?labels=correction&title='+encodeURIComponent('['+LG+'] '+v)+'&body='+encodeURIComponent(tr('fixB',{l:ln,v}));const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()});
+document.getElementById('langs').addEventListener('click',ev=>{const b=ev.target.closest('[data-lang]');if(b)setLang(b.dataset.lang)});
+applyStatic();
 intro();
 }
 </script>
