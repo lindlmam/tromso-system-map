@@ -14,6 +14,6 @@ An interactive systems map of tourism in Tromsø, made for the TVR 3000 ACTIONS 
 
 ## How to use it
 
-Click any block to see what drives it and what it affects. Use the toolbar to show detail notes, link strength, ripple effects, the loops and the event calendar action. Export saves the map as PNG or PDF, the page as HTML, or the connections as CSV.
+Click any block to see what drives it and what it affects. Switch to the "Event calendar scenarios" tab to compare what the calendar does with and without a new marketing story. Use the toolbar to show detail notes, link strength, ripple effects, the loops and the event calendar action. Export saves the map as PNG or PDF, the page as HTML, or the connections as CSV.
 
 The page is a single `index.html` file with no build step. It also works offline: download it and open it in a browser.
